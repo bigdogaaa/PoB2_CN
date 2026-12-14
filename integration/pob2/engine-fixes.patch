@@ -1,0 +1,342 @@
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 0ec76dcacd2e3b730140f34905eb8bf4b1187163..4801fe25ddaa892e76d18603b335d4508a113386 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -1623,7 +1623,6 @@ c["0% reduced Power Charge Duration"]={{[1]={flags=0,keywordFlags=0,name="PowerC
+ c["0% reduced Projectile Speed for Spell Skills"]={{[1]={flags=2,keywordFlags=0,name="ProjectileSpeed",type="INC",value=-0}},nil}
+ c["0% reduced Quantity of Gold Dropped by Slain Enemies"]={{}," Quantity of Gold Dropped by Slain Enemies "}
+ c["0% reduced Rarity of Items found"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=-0}},nil}
+-c["0% reduced Rarity of Items found Your other Modifiers to Rarity of Items found do not apply"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=-0}},"  Your other Modifiers to Rarity of Items found do not apply "}
+ c["0% reduced Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-0}},nil}
+ c["0% reduced Totem Duration"]={{[1]={flags=0,keywordFlags=0,name="TotemDuration",type="INC",value=-0}},nil}
+ c["0% to Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResist",type="BASE",value=0}},"% to  "}
+@@ -3022,7 +3021,6 @@ c["18% increased Movement Speed"]={{[1]={flags=0,keywordFlags=0,name="MovementSp
+ c["18% increased Movement Speed Penalty while Readied"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=18}},"  Penalty while Readied "}
+ c["18% increased Poison Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyPoisonDuration",type="INC",value=18}},nil}
+ c["18% increased Rarity of Items found"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=18}},nil}
+-c["18% increased Rarity of Items found Your other Modifiers to Rarity of Items found do not apply"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=18}},"  Your other Modifiers to Rarity of Items found do not apply "}
+ c["18% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=18}},nil}
+ c["18% increased Stun Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyHeavyStunBuildup",type="INC",value=18}},nil}
+ c["18% increased Stun Buildup with Maces"]={{[1]={flags=1048580,keywordFlags=0,name="EnemyHeavyStunBuildup",type="INC",value=18}},nil}
+@@ -3399,7 +3397,6 @@ c["20% increased Quantity of Fish Caught"]={{}," Quantity of Fish Caught "}
+ c["20% increased Quantity of Gold Dropped by Slain Enemies"]={{}," Quantity of Gold Dropped by Slain Enemies "}
+ c["20% increased Quantity of Items Dropped by Slain Maimed Enemies"]={{[1]={flags=0,keywordFlags=0,name="LootQuantity",type="INC",value=20}},"  by Slain Maimed Enemies "}
+ c["20% increased Rarity of Items found"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=20}},nil}
+-c["20% increased Rarity of Items found Your other Modifiers to Rarity of Items found do not apply"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=20}},"  Your other Modifiers to Rarity of Items found do not apply "}
+ c["20% increased Reload speed"]={{[1]={flags=1,keywordFlags=0,name="ReloadSpeed",type="INC",value=20}},nil}
+ c["20% increased Reservation Efficiency of Herald Skills"]={{[1]={[1]={skillType=52,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=20}},nil}
+ c["20% increased Sand Disk Travel Distance"]={{}," Sand Disk Travel Distance "}
+@@ -3586,7 +3583,6 @@ c["225% increased Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type=
+ c["225% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="INC",value=225}},nil}
+ c["225% increased Evasion and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EvasionAndEnergyShield",type="INC",value=225}},nil}
+ c["23 Life gained when you Block"]={{[1]={flags=0,keywordFlags=0,name="LifeOnBlock",type="BASE",value=23}},nil}
+-c["23% Chance to gain a charge when you kill an enemy"]={nil,"a charge  "}
+ c["23% Surpassing chance for Empowered Slams to cause an Aftershock"]={{},"% Surpassing chance for Empowered Slams to cause an Aftershock "}
+ c["23% chance for Spell Damage with Critical Hits to be Lucky"]={{[1]={[1]={type="Condition",var="CriticalStrike"},flags=2,keywordFlags=0,name="Damage",type="BASE",value=23}}," for    to be Lucky "}
+ c["23% chance to Avoid Elemental Ailments"]={{[1]={flags=0,keywordFlags=0,name="AvoidElementalAilments",type="BASE",value=23}},nil}
+@@ -3618,7 +3614,6 @@ c["23% increased amount of Life Leeched"]={{[1]={flags=0,keywordFlags=0,name="Li
+ c["23% more Global Evasion Rating and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="MORE",value=23},[2]={flags=0,keywordFlags=0,name="EnergyShield",type="MORE",value=23}},nil}
+ c["23% more Spell Damage while wielding a Melee Weapon"]={{[1]={[1]={type="Condition",var="UsingMeleeWeapon"},flags=2,keywordFlags=0,name="Damage",type="MORE",value=23}},nil}
+ c["23% of Damage is taken from Mana before Life"]={{[1]={flags=0,keywordFlags=0,name="DamageTakenFromManaBeforeLife",type="BASE",value=23}},nil}
+-c["23% of Damage taken during effect Recouped as Life"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="DamageTaken",type="BASE",value=23}},"   Recouped as Life "}
+ c["23% reduced Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-23}},nil}
+ c["23% reduced Light Radius"]={{[1]={flags=0,keywordFlags=0,name="LightRadius",type="INC",value=-23}},nil}
+ c["230% increased Armour and Evasion"]={{[1]={flags=0,keywordFlags=0,name="ArmourAndEvasion",type="INC",value=230}},nil}
+@@ -3647,9 +3642,6 @@ c["25 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeReg
+ c["25 Mana gained when you Block"]={{[1]={flags=0,keywordFlags=0,name="ManaOnBlock",type="BASE",value=25}},nil}
+ c["25 to 35 Cold Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="ColdMin",type="BASE",value=25},[2]={flags=32,keywordFlags=0,name="ColdMax",type="BASE",value=35}},nil}
+ c["25 to 35 Fire Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="FireMin",type="BASE",value=25},[2]={flags=32,keywordFlags=0,name="FireMax",type="BASE",value=35}},nil}
+-c["25% Chance to gain a charge when you kill an enemy"]={nil,"a charge  "}
+-c["25% Chance to gain a charge when you kill an enemy Creates Ignited Ground for 4 seconds when used, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life"]={nil,"a charge  Creates Ignited Ground  when used, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life "}
+-c["25% Chance to gain a charge when you kill an enemy Energy Shield Recharge starts on use"]={nil,"a charge  Energy Shield Recharge starts on use "}
+ c["25% Chance to revive a random Permanent Minion whenever you use a Command Skill"]={{}," to revive a random Permanent  whenever you use a Command Skill "}
+ c["25% Chance to revive a random Permanent Minion whenever you use a Command Skill 25% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill"]={{}," to revive a random Permanent  whenever you use a Command Skill 25% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill "}
+ c["25% Life Recovery from Flasks also applies to Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskRecoveryAppliesToWard",type="BASE",value=25}},nil}
+@@ -4002,7 +3994,6 @@ c["275% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",
+ c["275% increased Global Damage"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="Damage",type="INC",value=275}},nil}
+ c["275% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=275}},nil}
+ c["28 to 38 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=28},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=38}},nil}
+-c["28% Chance to gain a charge when you kill an enemy"]={nil,"a charge  "}
+ c["28% chance to gain a Frenzy Charge on Killing an Enemy affected by at least 5 Poisons"]={nil,"a Frenzy Charge ing an Enemy affected by at least 5 Poisons "}
+ c["28% increased Accuracy Rating"]={{[1]={flags=0,keywordFlags=0,name="Accuracy",type="INC",value=28}},nil}
+ c["28% increased Cast Speed"]={{[1]={flags=16,keywordFlags=0,name="Speed",type="INC",value=28}},nil}
+@@ -4345,8 +4336,6 @@ c["30% of Damage is taken from Mana before Life"]={{[1]={flags=0,keywordFlags=0,
+ c["30% of Damage taken Recouped as Life"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=30}},nil}
+ c["30% of Damage taken Recouped as Life while Channelling"]={{[1]={[1]={type="Condition",var="Channelling"},flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=30}},nil}
+ c["30% of Damage taken Recouped as Mana"]={{[1]={flags=0,keywordFlags=0,name="ManaRecoup",type="BASE",value=30}},nil}
+-c["30% of Damage taken during effect Recouped as Life"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="DamageTaken",type="BASE",value=30}},"   Recouped as Life "}
+-c["30% of Damage taken during effect Recouped as Life Gain 5 Rage when Hit by an Enemy during effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},[2]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="DamageTaken",type="BASE",value=30}},"   Recouped as Life Gain 5 Rage when Hit by an Enemy  "}
+ c["30% of Fire Damage Converted to Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="FireDamageConvertToChaos",type="BASE",value=30}},nil}
+ c["30% of Leech is Instant"]={{[1]={flags=0,keywordFlags=0,name="InstantEnergyShieldLeech",type="BASE",value=30},[2]={flags=0,keywordFlags=0,name="InstantManaLeech",type="BASE",value=30},[3]={flags=0,keywordFlags=0,name="InstantLifeLeech",type="BASE",value=30}},nil}
+ c["30% of Life Leeched from targets affected by Abyssal Wasting is Instant"]={{[1]={flags=0,keywordFlags=0,name="AbyssalWastingAlsoGrants",type="LIST",value={mod={flags=0,keywordFlags=0,name="InstantLifeLeech",type="BASE",value=30},unscalable=true}}},nil}
+@@ -4417,7 +4406,6 @@ c["31% increased Light Radius"]={{[1]={flags=0,keywordFlags=0,name="LightRadius"
+ c["31% increased Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=31}},nil}
+ c["31% reduced Charges per use"]={{[1]={flags=0,keywordFlags=0,name="FlaskChargesUsed",type="INC",value=-31}},nil}
+ c["325% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=325}},nil}
+-c["33% Chance to gain a charge when you kill an enemy"]={nil,"a charge  "}
+ c["33% chance for Recouped Life or Mana to have 1000% increased Recoup Speed"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",value=33}}," for Recouped  or Mana to have 1000% increased Recoup Speed "}
+ c["33% chance to Aggravate Bleeding on Hit"]={{}," to Aggravate Bleeding  "}
+ c["33% chance to avoid Projectiles"]={{[1]={flags=0,keywordFlags=0,name="AvoidProjectilesChance",type="BASE",value=33}},nil}
+@@ -5537,7 +5525,6 @@ c["60% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalD
+ c["60% increased Presence Area of Effect"]={{[1]={flags=0,keywordFlags=0,name="PresenceArea",type="INC",value=60}},nil}
+ c["60% increased Projectile Damage if you've dealt a Melee Hit in the past eight seconds"]={{[1]={[1]={type="Condition",var="HitMeleeRecently"},flags=1024,keywordFlags=0,name="Damage",type="INC",value=60}},nil}
+ c["60% increased Rarity of Items found"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=60}},nil}
+-c["60% increased Rarity of Items found Your other Modifiers to Rarity of Items found do not apply"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=60}},"  Your other Modifiers to Rarity of Items found do not apply "}
+ c["60% increased Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="INC",value=60}},nil}
+ c["60% increased Stun Threshold while Channelling"]={{[1]={[1]={type="Condition",var="Channelling"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=60}},nil}
+ c["60% increased bonuses gained from Equipped Rings"]={{[1]={flags=0,keywordFlags=0,name="EffectOfBonusesFromRing 1",type="INC",value=60},[2]={flags=0,keywordFlags=0,name="EffectOfBonusesFromRing 2",type="INC",value=60},[3]={flags=0,keywordFlags=0,name="EffectOfBonusesFromRing 3",type="INC",value=60}},nil}
+@@ -5660,7 +5647,6 @@ c["70% reduced Recovery rate"]={{[1]={flags=0,keywordFlags=0,name="FlaskRecovery
+ c["70% reduced Spirit"]={{[1]={flags=0,keywordFlags=0,name="Spirit",type="INC",value=-70}},nil}
+ c["700% increased Armour and Evasion"]={{[1]={flags=0,keywordFlags=0,name="ArmourAndEvasion",type="INC",value=700}},nil}
+ c["700% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=700}},nil}
+-c["71% increased Rarity of Items found Your other Modifiers to Rarity of Items found do not apply"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=71}},"  Your other Modifiers to Rarity of Items found do not apply "}
+ c["72% increased Amount Recovered"]={{[1]={flags=0,keywordFlags=0,name="FlaskRecovery",type="INC",value=72}},nil}
+ c["73% increased Amount Recovered"]={{[1]={flags=0,keywordFlags=0,name="FlaskRecovery",type="INC",value=73}},nil}
+ c["73% increased Life Recovered"]={{[1]={flags=0,keywordFlags=0,name="FlaskRecovery",type="INC",value=73}},nil}
+@@ -7299,9 +7285,6 @@ c["Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or B
+ c["Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds"]={nil,"Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds "}
+ c["Eat a Soul when you Hit an enemy with an Open Weakness"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness "}
+ c["Echoed Spells have 25% increased Area of Effect"]={nil,"Echoed Spells have 25% increased Area of Effect "}
+-c["Effect is not removed when Unreserved Life is Filled"]={nil,"Effect is not removed when Unreserved Life is Filled "}
+-c["Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life"]={nil,"Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life "}
+-c["Effect is not removed when Unreserved Life is Filled Cannot be Used manually"]={nil,"Effect is not removed when Unreserved Life is Filled Cannot be Used manually "}
+ c["Effect is not removed when Unreserved Mana is Filled"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskEffectNotRemoved",type="FLAG",value=true}},nil}
+ c["Eldritch Battery"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Eldritch Battery"},[2]={flags=0,keywordFlags=0,name="Condition:HaveEldritchBattery",type="FLAG",value=true}},nil}
+ c["Electrocute you inflict with Hazards can be Consumed an additional time"]={nil,"Electrocute you inflict with Hazards can be Consumed an additional time "}
+@@ -7455,7 +7438,6 @@ c["Enemy Projectiles Pierce you"]={nil,"Enemy Projectiles Pierce you "}
+ c["Enemy hits on you roll low Damage"]={nil,"Enemy hits on you roll low Damage "}
+ c["Energy Generation is doubled"]={{},"Energy Generation  "}
+ c["Energy Shield Recharge is not interrupted by Damage if Recharge began Recently"]={nil,"Energy Shield Recharge is not interrupted by Damage if Recharge began Recently "}
+-c["Energy Shield Recharge starts on use"]={nil,"Energy Shield Recharge starts on use "}
+ c["Energy Shield Recharge starts when you are Stunned"]={nil,"Energy Shield Recharge starts when you are Stunned "}
+ c["Energy Shield Recharge starts when you use a Mana Flask"]={nil,"Energy Shield Recharge starts when you use a Mana Flask "}
+ c["Energy Shield does not Recharge"]={{[1]={flags=0,keywordFlags=0,name="NoEnergyShieldRecharge",type="FLAG",value=true}},nil}
+@@ -7532,7 +7514,6 @@ c["Every second, inflicts Critical Weakness on enemies in your Presence for 20 s
+ c["Excess Life Recovery added as Guard for 10 seconds"]={nil,"Excess Life Recovery added as Guard for 10 seconds "}
+ c["Excess Life Recovery added as Guard for 10 seconds Excess Life Recovery added as Guard for 20 seconds"]={nil,"Excess Life Recovery added as Guard for 10 seconds Excess Life Recovery added as Guard for 20 seconds "}
+ c["Excess Life Recovery added as Guard for 20 seconds"]={nil,"Excess Life Recovery added as Guard for 20 seconds "}
+-c["Excess Life Recovery from Leech is applied to Energy Shield"]={nil,"Excess Life Recovery from Leech is applied to Energy Shield "}
+ c["Excess Life Recovery from Regeneration is applied to Energy Shield"]={{[1]={[1]={type="Condition",var="FullLife"},flags=0,keywordFlags=0,name="ZealotsOath",type="FLAG",value=true}},nil}
+ c["Expend all Vivid Wisps to trigger Vivid Stampede when you Attack"]={nil,"Expend all Vivid Wisps to trigger Vivid Stampede when you Attack "}
+ c["Expend all Vivid Wisps to trigger Vivid Stampede when you Attack Grants Skill: Vivid Stampede"]={nil,"Expend all Vivid Wisps to trigger Vivid Stampede when you Attack Grants Skill: Vivid Stampede "}
+@@ -7825,7 +7806,6 @@ c["Gain 35% of Physical Damage as Extra Fire Damage with Attacks"]={{[1]={flags=
+ c["Gain 35% of Physical Damage as extra Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageGainAsChaos",type="BASE",value=35}},nil}
+ c["Gain 39 Life per enemy killed"]={{[1]={flags=0,keywordFlags=0,name="LifeOnKill",type="BASE",value=39}},nil}
+ c["Gain 4 Life per Enemy Hit with Spells"]={{[1]={flags=4,keywordFlags=131072,name="LifeOnHit",type="BASE",value=4}},nil}
+-c["Gain 4 Rage when Hit by an Enemy during effect"]={{}," Rage when Hit by an Enemy  "}
+ c["Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence"]={{}," Valour every 2 seconds while a Rare or Unique monster is in your Presence "}
+ c["Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed"]={{}," Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed "}
+ c["Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed Grants Skill: Honourbound Blade"]={{}," Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed Grants Skill:Blade "}
+@@ -7859,8 +7839,6 @@ c["Gain 5 Rage on Hit"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRag
+ c["Gain 5 Rage on Melee Hit"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
+ c["Gain 5 Rage on Melee Hit if you've spent a Frenzy Charge Recently"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
+ c["Gain 5 Rage when Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
+-c["Gain 5 Rage when Hit by an Enemy during effect"]={{}," Rage when Hit by an Enemy  "}
+-c["Gain 5 Rage when Hit by an Enemy during effect No Inherent loss of Rage during effect"]={{}," Rage when Hit by an Enemy  No Inherent loss of Rage  "}
+ c["Gain 5% of Damage as Chaos Damage per Undead Minion"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="DamageAsChaos",type="BASE",value=5}}}},"   per Undead  "}
+ c["Gain 5% of Damage as Chaos Damage per Undead Minion +30 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="DamageAsChaos",type="BASE",value=5}}}},"   per Undead  +30 to maximum Mana "}
+ c["Gain 5% of Damage as Extra Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="DamageGainAsChaos",type="BASE",value=5}},nil}
+@@ -10331,10 +10309,7 @@ c["Use a Random Charm when you Deflect a Hit"]={nil,"Use a Random Charm when you
+ c["Used when you are affected by a Slow"]={nil,"Used when you are affected by a Slow "}
+ c["Used when you are affected by a Slow Grants Onslaught during effect"]={nil,"Used when you are affected by a Slow Grants Onslaught during effect "}
+ c["Used when you become Cursed"]={nil,"Used when you become Cursed "}
+-c["Used when you become Frozen"]={nil,"Used when you become Frozen "}
+-c["Used when you become Frozen 25% Chance to gain a charge when you kill an enemy"]={nil,"Used when you become Frozen 25% Chance to gain a charge when you kill an enemy "}
+ c["Used when you become Ignited"]={nil,"Used when you become Ignited "}
+-c["Used when you become Ignited 25% Chance to gain a charge when you kill an enemy"]={nil,"Used when you become Ignited 25% Chance to gain a charge when you kill an enemy "}
+ c["Used when you become Poisoned"]={nil,"Used when you become Poisoned "}
+ c["Used when you become Poisoned Recover Life equal to 60% of Mana Flask's Recovery Amount when used"]={nil,"Used when you become Poisoned Recover Life equal to 60% of Mana Flask's Recovery Amount when used "}
+ c["Used when you become Shocked"]={nil,"Used when you become Shocked "}
+@@ -10590,7 +10565,6 @@ c["You have Phasing if you've Killed Recently"]={{[1]={[1]={type="Condition",var
+ c["You have Stolen Sight while a Blinded enemy is in your Presence"]={{[1]={flags=0,keywordFlags=0,name="Condition:Blinded",type="FLAG",value=true}},"Stolen Sight while a  enemy is in your Presence "}
+ c["You have Unholy Might"]={{[1]={flags=0,keywordFlags=0,name="Condition:UnholyMight",type="FLAG",value=true}},nil}
+ c["You have Unholy Might while you have no Energy Shield"]={{[1]={[1]={neg=true,type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="Condition:UnholyMight",type="FLAG",value=true}},nil}
+-c["You have a Smoke Cloud around you while stationary"]={nil,"a Smoke Cloud around you  "}
+ c["You have no Accuracy Penalty at Distance"]={{[1]={flags=0,keywordFlags=0,name="NoAccuracyDistancePenalty",type="FLAG",value=true}},nil}
+ c["You have no Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="NoCritMultiplier",type="FLAG",value=true}},nil}
+ c["You have no Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="FireResist",type="OVERRIDE",value=0},[2]={flags=0,keywordFlags=0,name="ColdResist",type="OVERRIDE",value=0},[3]={flags=0,keywordFlags=0,name="LightningResist",type="OVERRIDE",value=0}},nil}
+@@ -10683,8 +10657,6 @@ c["Your base Energy Shield Recharge Delay is 10 seconds"]={{[1]={flags=0,keyword
+ c["Your maximum Energy Shield is equal to 250% of your Strength"]={{[1]={[1]={percent=250,stat="Str",type="PercentStat"},flags=0,keywordFlags=0,name="EnergyShield",type="OVERRIDE",value=1}},nil}
+ c["Your maximum Energy Shield is equal to 300% of your Strength"]={{[1]={[1]={percent=300,stat="Str",type="PercentStat"},flags=0,keywordFlags=0,name="EnergyShield",type="OVERRIDE",value=1}},nil}
+ c["Your next Strike Skill is Vampirically Boosted after using a Life Flask"]={nil,"Your next Strike Skill is Vampirically Boosted after using a Life Flask "}
+-c["Your other Modifiers to Rarity of Items found do not apply"]={nil,"Your other Modifiers to Rarity of Items found do not apply "}
+-c["Your other Modifiers to Rarity of Items found do not apply +15% to Cold Resistance"]={nil,"Your other Modifiers to Rarity of Items found do not apply +15% to Cold Resistance "}
+ c["Your speed is unaffected by Slows"]={{[1]={flags=0,keywordFlags=0,name="UnaffectedBySlows",type="FLAG",value=true}},nil}
+ c["Your speed is unaffected by Slows while Sprinting"]={nil,"Your speed is unaffected by Slows while Sprinting "}
+ c["Your speed is unaffected by Slows while Sprinting 10% less Movement and Skill Speed per Dodge Roll in the past 20 seconds"]={nil,"Your speed is unaffected by Slows while Sprinting 10% less Movement and Skill Speed per Dodge Roll in the past 20 seconds "}
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index a1b5abb5d831b960c6afb202cb2ccc9415800587..3e792793472ee41f5b1165cafcfcb1658c0535d8 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -1757,7 +1757,10 @@ function calcs.defence(env, actor)
+ 
+ 	-- Energy Shield Recharge
+ 	output.EnergyShieldRechargeAppliesToLife = modDB:Flag(nil, "EnergyShieldRechargeAppliesToLife") and not modDB:Flag(nil, "CannotRecoverLifeOutsideLeech")
+-	output.EnergyShieldRechargeAppliesToEnergyShield = not (modDB:Flag(nil, "NoEnergyShieldRecharge") or modDB:Flag(nil, "CannotGainEnergyShield"))
++	output.EnergyShieldRechargeAppliesToEnergyShield = not (modDB:Flag(nil, "NoEnergyShieldRecharge") or modDB:Flag(nil, "CannotGainEnergyShield") or output.EnergyShieldRechargeAppliesToLife)
++	output.EnergyShieldRechargeStartsOnCharmUse = ((output.EnergyShield > 0 and output.EnergyShieldRechargeAppliesToEnergyShield)
++		or output.EnergyShieldRechargeAppliesToLife) and modDB:Flag(nil, "EnergyShieldRechargeStartsOnCharmUse") or false
++	output.EnergyShieldRechargeDelayOnCharmUse = output.EnergyShieldRechargeStartsOnCharmUse and 0 or nil
+ 
+ 	if output.EnergyShieldRechargeAppliesToLife or output.EnergyShieldRechargeAppliesToEnergyShield then
+ 		local inc = modDB:Sum("INC", nil, "EnergyShieldRecharge")
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 7098223c3ce61d78c5b1aadedd29c5ed0a4b57bd..bf13366ba92f0750b4239c7a654d4ebb3967e64f 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -5263,9 +5263,11 @@ function calcs.offence(env, actor, activeSkill)
+ 
+ 	-- On full life, Immortal Ambition treats life leech as energy shield leech
+ 	if skillModList:Flag(nil, "ImmortalAmbition") then
+-		output.EnergyShieldLeechRateTotal = output.EnergyShieldLeechRateTotal + output.LifeLeechRateTotal
+-		output.EnergyShieldLeechAmountTotal = output.EnergyShieldLeechAmountTotal + output.LifeLeechAmountTotal
+-		output.EnergyShieldLeechAmountPerHit = output.EnergyShieldLeechAmountPerHit + output.LifeLeechAmountPerHit
++		if not skillModList:Flag(cfg, "CannotGainEnergyShield") then
++			output.EnergyShieldLeechRateTotal = output.EnergyShieldLeechRateTotal + output.LifeLeechRateTotal
++			output.EnergyShieldLeechAmountTotal = output.EnergyShieldLeechAmountTotal + output.LifeLeechAmountTotal
++			output.EnergyShieldLeechAmountPerHit = output.EnergyShieldLeechAmountPerHit + output.LifeLeechAmountPerHit
++		end
+ 		output.LifeLeechRateTotal = 0
+ 		output.LifeLeechAmountTotal = 0
+ 		output.LifeLeechAmountPerHit = 0
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 643f7ff137e5d39395620179843501129e5c0590..0699d9428bc5e1ab0b98bd5b9613c3d81f91feb0 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -991,6 +991,7 @@ local function doActorMisc(env, actor)
+ 			condList["Leeching"] = true
+ 			condList["LeechingEnergyShield"] = true
+ 		end
++		output.RagePerEnemyHitTaken = modDB:Sum("BASE", nil, "RagePerEnemyHitTaken")
+ 		if modDB:Flag(nil, "Condition:CanGainRage") or modDB:Sum("BASE", nil, "RageRegen") > 0 then
+ 			local maxStacks = modDB:Sum("BASE", skillCfg, "MaximumRage") * calcLib.mod(modDB, nil, "MaximumRage")
+ 			local minStacks = m_min(modDB:Sum("BASE", nil, "MinimumRage"), maxStacks)
+@@ -1009,8 +1010,8 @@ local function doActorMisc(env, actor)
+ 			if stacks == maxStacks then
+ 				modDB:NewMod("Condition:HaveMaximumRage", "FLAG", true, "")
+ 			end
+-			output.InherentRageLossDelay = 2 + modDB:Sum("BASE", nil, "InherentRageLossDelay")
+-			output.InherentRageLoss = (not modDB:Flag(nil, "InherentRageLossIsPrevented")) and 10 * (1 + modDB:Sum("INC", nil, "InherentRageLoss") / 100) or 0
++			output.InherentRageLossDelay = 4 + modDB:Sum("BASE", nil, "InherentRageLossDelay")
++			output.InherentRageLoss = (not modDB:Flag(nil, "InherentRageLossIsPrevented")) and 5 * (1 + modDB:Sum("INC", nil, "InherentRageLoss") / 100) or 0
+ 		end
+ 		if (env.configInput.multiplierManaBurnStacks or 0) > 0 then
+ 			local maxManaBurn = modDB:Sum("BASE", nil, "MaxManaBurnStacks")
+@@ -1635,7 +1636,21 @@ function calcs.perform(env, skipEHP)
+ 		end
+ 	end
+ 	-- Stat sorting category calcs
+-	output.EffectiveLootRarityMod = calcLib.mod(modDB, nil, "LootRarity")
++	local rarityMods = modDB
++	if modDB:Flag(nil, "IgnoreOtherLootRarity") then
++		local allowedSources = { }
++		for _, entry in ipairs(modDB:Tabulate("FLAG", nil, "IgnoreOtherLootRarity")) do
++			allowedSources[entry.mod.source] = true
++		end
++		rarityMods = new("ModList"):ModList()
++		for _, entry in ipairs(modDB:Tabulate(nil, nil, "LootRarity", "LootRarityMagicEnemies")) do
++			local mod = entry.mod
++			if allowedSources[mod.source] then
++				rarityMods:NewMod(mod.name, mod.type, entry.value, mod.source)
++			end
++		end
++	end
++	output.EffectiveLootRarityMod = calcLib.mod(rarityMods, nil, "LootRarity")
+ 	output.Spirit = m_floor(calcLib.val(modDB, nil, "Spirit"))
+ 
+ 	if #minionCount == 1 then
+@@ -1645,8 +1660,8 @@ function calcs.perform(env, skipEHP)
+ 	-- Special Rarity / Quantity Calc for Bisco's
+ 	local lootQuantityNormalEnemies = modDB:Sum("INC", nil, "LootQuantityNormalEnemies")
+ 	output.LootQuantityNormalEnemies = (lootQuantityNormalEnemies > 0) and lootQuantityNormalEnemies + modDB:Sum("INC", nil, "LootQuantity") or 0
+-	local lootRarityMagicEnemies = modDB:Sum("INC", nil, "LootRarityMagicEnemies")
+-	output.LootRarityMagicEnemies = (lootRarityMagicEnemies > 0) and lootRarityMagicEnemies + modDB:Sum("INC", nil, "LootRarity") or 0
++	local lootRarityMagicEnemies = rarityMods:Sum("INC", nil, "LootRarityMagicEnemies")
++	output.LootRarityMagicEnemies = (lootRarityMagicEnemies > 0) and lootRarityMagicEnemies + rarityMods:Sum("INC", nil, "LootRarity") or 0
+ 
+ 	local breakdown = nil
+ 	if env.buildBreakdown then
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index dfde31aeb8828f4e1526eabfb904dfafb2a17250..34f40354412a877eb65832cd047af7ff8ec9220c 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1810,6 +1810,8 @@ return {
+ 		{ breakdown = "EnergyShieldRechargeDelay" },
+ 		{ modName = "EnergyShieldRechargeFaster" },
+ 	}, },
++	{ label = "使用咒符时的充能延迟", haveOutput = "EnergyShieldRechargeStartsOnCharmUse", { format = "{0:output:EnergyShieldRechargeDelayOnCharmUse}s",
++		{ modName = "EnergyShieldRechargeStartsOnCharmUse" }, }, },
+ 	{ label = "Recovery", { format = "{1:output:EnergyShieldRegenRecovery} ({1:output:EnergyShieldRegenPercent}%)",
+ 		{ breakdown = "EnergyShieldRegenRecovery" },
+ 		{ label = "Sources", modName = { "EnergyShieldRegen", "EnergyShieldRegenPercent", "EnergyShieldDegen", "EnergyShieldDegenPercent", "EnergyShieldRecovery" }, modType = "BASE" },
+@@ -2083,6 +2085,7 @@ return {
+ 	}, },
+ 	{ label = "Rage Loss Delay", { format = "{1:output:InherentRageLossDelay}s", { modName = "InherentRageLossDelay" }, }, },
+ 	{ label = "Inherent Rage Loss", { format = "{1:output:InherentRageLoss} /s", { modName = "InherentRageLoss" }, { modName = { "InherentRageLossIsPrevented" } }, }, },
++	{ label = "每次被敌人击中获得的怒火", haveOutput = "RagePerEnemyHitTaken", { format = "{1:output:RagePerEnemyHitTaken}", { modName = "RagePerEnemyHitTaken" }, }, },
+ } }
+ } },
+ { 1, "Charges", 3, colorCodes.NORMAL, {{ defaultCollapsed = true, label = "Charges", data = {
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 407b1adb7643ed3496a4f43b4404b4736c56d78c..b487c5c58f8a54d83f336a43155b5e504abcc102 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1797,6 +1797,11 @@ Huge sets the radius to 11.
+ 	{ var = "conditionEnemyHindered", type = "check", label = "Is the enemy Hindered?", ifEnemyCond = "Hindered", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Hindered", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+ 	end },
++	{ var = "conditionEnemyInYourSmokeCloud", type = "check", label = "敌人是否在你的烟雾中？", ifPlayerFlag = "HasStationarySmokeCloud",
++		tooltip = "角色静止并产生烟雾时，烟雾中的敌人会被致盲。",
++		apply = function(val, modList, enemyModList)
++			enemyModList:NewMod("Condition:InYourSmokeCloud", "FLAG", true, "Config")
++		end },
+ 	{ var = "conditionEnemyBlinded", type = "check", label = "Is the enemy Blinded?", tooltip = "In addition to allowing 'against Blinded Enemies' modifiers to apply,\n Blind applies the following effects.\n -20% Less Accuracy \n -20% Less ^x33FF77Evasion", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Blinded", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 38e98818fff6fdc4ea2a4662276041bef69ceb51..f0be52ba2162a7eacdcfdc3a6e3c488cb126ff4e 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2653,6 +2653,17 @@ local specialModList = {
+ 	["life flasks applied to you grant guard for 4 seconds equal to (%d+)%% of the life recovery they apply"] = function(num) return { mod("GuardFromLifeFlaskRecovery", "BASE", num) } end,
+ 	["non%-instant mana recovery from flasks is also recovered as life"] = { flag("ManaFlaskAppliesToLife") },
+ 	["life leech effects recover energy shield instead while on full life"] = { flag("ImmortalAmbition", { type = "Condition", var = "FullLife" }, { type = "Condition", var = "LeechingLife" }) },
++	["excess life recovery from leech is applied to energy shield"] = {
++		flag("ImmortalAmbition", { type = "Condition", var = "FullLife" }),
++	},
++	["you have a smoke cloud around you while stationary"] = {
++		flag("HasStationarySmokeCloud", { type = "Condition", var = "Stationary" }),
++		mod("EnemyModifier", "LIST", { mod = flag("Condition:Blinded") },
++			{ type = "Condition", var = "Stationary" },
++			{ type = "ActorCondition", actor = "enemy", var = "InYourSmokeCloud" },
++			{ type = "Condition", var = "Effective" }),
++	},
++	["your other modifiers to rarity of items found do not apply"] = { flag("IgnoreOtherLootRarity") },
+ 	["shepherd of souls"] = { mod("Damage", "MORE", -30, { type = "SkillType", skillType = SkillType.Vaal, neg = true }) },
+ 	["(%d+)%% more attack damage if accuracy rating is higher than maximum life"] = function(num) return {
+ 		mod("Damage", "MORE", num, "Damage", ModFlag.Attack, { type = "Condition", var = "MainHandAccRatingHigherThanMaxLife" }, { type = "Condition", var = "MainHandAttack" }),
+@@ -5607,6 +5618,24 @@ local specialModList = {
+ 	["life flask effects are not removed when unreserved life is filled"] = {
+ 		flag("LifeFlaskEffectNotRemoved")
+ 	},
++	["effect is not removed when unreserved life is filled"] = {
++		mod("FlaskData", "LIST", { key = "lifeEffectNotRemoved", value = true }),
++	},
++	["(%d+)%% of damage taken during effect recouped as life"] = function(num) return {
++		mod("LifeRecoup", "BASE", num),
++	} end,
++	["gain (%d+) rage when hit by an enemy during effect"] = function(num) return {
++		mod("RagePerEnemyHitTaken", "BASE", num), flag("Condition:CanGainRage"),
++	} end,
++	["no inherent loss of rage during effect"] = { flag("InherentRageLossIsPrevented") },
++	["used when you become frozen"] = {
++		mod("CharmData", "LIST", { key = "trigger", value = "Freeze" }),
++	},
++	["(%d+)%% chance to gain a charge when you kill an enemy"] = function(num) return {
++		mod("CharmData", "LIST", { key = "chargeOnKillChance", value = num }),
++	} end,
++	["energy shield recharge starts on use"] = { flag("EnergyShieldRechargeStartsOnCharmUse") },
++	["grants immunity to freeze"] = { flag("FreezeImmune") },
+ 	["flasks gain (%d*%.?%d+) charges? per second"] = function(num) return {
+ 		mod("FlaskChargesGenerated", "BASE", num)
+ 	} end,

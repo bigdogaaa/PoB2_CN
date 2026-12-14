@@ -1,0 +1,32 @@
+{
+  "files": {
+    "src/Plugins/BuildPlanner/build_io.py": "a6ba2b2300b39f1fdb01798718a3e47cf917ad2a0990246c7390fcfea0ff7666",
+    "src/Plugins/BuildPlanner/errors.py": "bc6255d4416e58b2493f36c137b2ebfcc6f3ad0733447847f358323c385ab4a6",
+    "src/Plugins/Chinese/CjkText.lua": "40aecdd4c0e192096844971136b00c111a80e2fdc8904af6bea1115d8eb8850a",
+    "src/Plugins/Chinese/Fonts/OFL.txt": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded",
+    "src/Plugins/Chinese/Fonts/glyphs-0.png": "deb847366d454fc3d8e270b78b2e231b9eff67d7d8186ec71df30f86913e5098",
+    "src/Plugins/Chinese/Fonts/glyphs-1.png": "fe196b8e5834e1f3aeb40e960e5f36352aa20f324673c134218e14c355bc54bc",
+    "src/Plugins/Chinese/Fonts/glyphs-10.png": "4bdaf2115fabe9c554db93bdeb6e893a3565e5eb1344b9fce1a4ca55a2406d62",
+    "src/Plugins/Chinese/Fonts/glyphs-11.png": "9096dde728fa4f2f7d76f9bbadd8a2cb991886e66e117754f68b8f9db7a1b016",
+    "src/Plugins/Chinese/Fonts/glyphs-12.png": "3607dc46cfaff9a349262552f057f28f178d49dd710a63f00fc9fbfcc3e61816",
+    "src/Plugins/Chinese/Fonts/glyphs-13.png": "0471813557b6d6058773769281f2f141c104b8eb40501cf609ee6f6d45659172",
+    "src/Plugins/Chinese/Fonts/glyphs-14.png": "bfd3420e9ace40f516168e526c4c8416956ecdb02e1e4329b353a29333948c27",
+    "src/Plugins/Chinese/Fonts/glyphs-15.png": "80dd1249b680af5ec0d0a664627eb14e5ee0a6718acd7fb73f47e5f4531b4f8a",
+    "src/Plugins/Chinese/Fonts/glyphs-16.png": "d0e47831bf804b18c991c97ddb45bf22a9739702d105c29bae5e78c8533b433b",
+    "src/Plugins/Chinese/Fonts/glyphs-17.png": "f678a8d4c0027dea72783fef6d5a8cda9fd9964142ba87c69d7f24dbf020c6cd",
+    "src/Plugins/Chinese/Fonts/glyphs-18.png": "58df420ff707c55ecc0bdfb447587009279f8991954105d154ce40db2a9608d6",
+    "src/Plugins/Chinese/Fonts/glyphs-19.png": "3a4fe787257df044358e7d75be25ce7dcb6c99d6b7f8588418f95d0bea561e2f",
+    "src/Plugins/Chinese/Fonts/glyphs-2.png": "a47593882e5adffd9434dc1a72a0b02ad9862c5a3ff5f92548bdd58b92b73dcd",
+    "src/Plugins/Chinese/Fonts/glyphs-20.png": "4fbd89663268fb39fb5d7dab5b9fb21185f63ac8832cc6a8f4f10497554bb2be",
+    "src/Plugins/Chinese/Fonts/glyphs-3.png": "ac21c3a1a36bd8281414a607d80002ec13e101f922b6e79babffb2ba9c7694f8",
+    "src/Plugins/Chinese/Fonts/glyphs-4.png": "ababc2aee6f3c71172517efc74594092a6098e92485128109e08bf5e65993bab",
+    "src/Plugins/Chinese/Fonts/glyphs-5.png": "c5e890af579ef13e386b2c49fa325d55c1fc7ba15c1683a0651f599362564b88",
+    "src/Plugins/Chinese/Fonts/glyphs-6.png": "99314cdb87861a3e19db26c9dfe6a4177300bbb2f83e4c3bb9ed27a3b9c36ee9",
+    "src/Plugins/Chinese/Fonts/glyphs-7.png": "c503a6f82400b11625daa83ab3917b7e0f9720d84d24ecb61fe01aee0c3830cc",
+    "src/Plugins/Chinese/Fonts/glyphs-8.png": "13751e922600491eb92ee25a4159575df079fb4ce33beb95c5feb256cb252631",
+    "src/Plugins/Chinese/Fonts/glyphs-9.png": "47feb9673a8bc8853b9e6bd6696920c06ad13a0c5e0ab78c62359a71e7bac2fa",
+    "src/Plugins/Chinese/Search.lua": "340fd2bb9a13ebf86e3c1f4f9abbcdb850174a5222849f633b3740f0770f021d",
+    "src/Plugins/Chinese/WindowsInput.lua": "06bbfa4b1b532212fb58527e010b7fc5dcd3b77277e5c80e7c756c0e750250eb"
+  },
+  "version": "1"
+}

@@ -1,0 +1,11 @@
+{
+  "game": "poe2",
+  "version": "0.1.9",
+  "upstream": "76a451c47424c483ed5efb1e90d8ce1db524119a",
+  "upstream_release": "0.25.0",
+  "passive_tree": "1_0",
+  "localization_schema": 1,
+  "host_adapter": 1,
+  "mcp_contract": 2,
+  "shared_version": "1"
+}

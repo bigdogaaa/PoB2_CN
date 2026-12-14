@@ -1,0 +1,2740 @@
+diff --git a/src/Classes/BuildListControl.lua b/src/Classes/BuildListControl.lua
+index 7c3ec18b53ba1d5c0e50c7b80ed5cb425d928649..336556353087e53cf2f72b3da7e47eb2b6289f87 100644
+--- a/src/Classes/BuildListControl.lua
++++ b/src/Classes/BuildListControl.lua
+@@ -5,6 +5,7 @@
+ --
+ local ipairs = ipairs
+ local s_format = string.format
++local chineseNames = require("Plugins.Chinese.PlanningNames")
+ local buildListHelpers = LoadModule("Modules/BuildListHelpers")
+ 
+ ---@class BuildListControl: ListControl
+@@ -212,10 +213,11 @@ function BuildListClass:GetRowValue(column, index, build)
+ 		end
+ 	elseif column == 2 then
+ 		if build.buildName then
+-			return s_format("%sLevel %d %s", 
++			return s_format("%s%d 级 %s",
+ 				build.className and colorCodes[build.className:upper()] or "^7", 
+ 				build.level or 1, 
+-				(build.ascendClassName ~= "None" and build.ascendClassName) or build.className or "?"
++				(build.ascendClassName and build.ascendClassName ~= "None" and chineseNames.ascendancy(build.ascendClassName))
++					or chineseNames.character(build.className or "?")
+ 			)
+ 		else
+ 			return ""
+diff --git a/src/Classes/BuildSetListControl.lua b/src/Classes/BuildSetListControl.lua
+index 5ae21ad0212a1b6fa3793fdce7b5343f0c1a4e77..9aa8fccfcd87936e1684489bf5e1b4a340e8cb82 100644
+--- a/src/Classes/BuildSetListControl.lua
++++ b/src/Classes/BuildSetListControl.lua
+@@ -5,6 +5,7 @@
+ --
+ 
+ local t_insert = table.insert
++local names = require("Plugins.Chinese.PlanningNames")
+ 
+ ---@class BuildSetListControl: ListControl
+ local BuildSetListClass = newClass("BuildSetListControl", "ListControl")
+@@ -173,12 +174,10 @@ function BuildSetListClass:GetRowValue(column, index, spec)
+ 	if column == 1 then
+ 		local used = spec:CountAllocNodes()
+ 		return (spec.treeVersion ~= latestTreeVersion and ("[" .. treeVersions[spec.treeVersion].display .. "] ") or "")
+-			.. (spec.title or "Default")
+-			..
+-			" (" ..
+-			(spec.curAscendClassName ~= "None" and spec.curAscendClassName or spec.curClassName) ..
+-			", " .. used .. " points)"
+-			.. (index == self.buildMode.activeLoadout and "  ^9(Current)" or "")
++			.. (spec.title or "默认") .. "（" ..
++			(spec.curAscendClassName ~= "None" and names.ascendancy(spec.curAscendClassName) or names.character(spec.curClassName)) ..
++			"，" .. used .. " 点）"
++			.. (index == self.buildMode.activeLoadout and "  ^9（当前）" or "")
+ 	end
+ end
+ 
+diff --git a/src/Classes/ButtonControl.lua b/src/Classes/ButtonControl.lua
+index e231280f5ec410a9c2889d10ae3d82c4ed57c7b1..5f1838aaa0ca770cb345dcff5e76cdab1aca86bf 100644
+--- a/src/Classes/ButtonControl.lua
++++ b/src/Classes/ButtonControl.lua
+@@ -5,6 +5,7 @@
+ --
+ ---@class ButtonControl: Control, TooltipHost
+ local ButtonClass = newClass("ButtonControl", "Control", "TooltipHost")
++local interface = require("Plugins.Chinese.Interface")
+ 
+ function ButtonClass:ButtonControl(anchor, rect, label, onClick, onHover, forceTooltip)
+ 	self:Control(anchor, rect)
+@@ -79,7 +80,7 @@ function ButtonClass:Draw(viewPort, noTooltip)
+ 	else
+ 		SetDrawColor(0.33, 0.33, 0.33)
+ 	end
+-	local label = self:GetProperty("label")
++	local label = interface.label(self:GetProperty("label"))
+ 	if label == "+" then
+ 		DrawImage(nil, x + width * 0.2, y + height * 0.45, width * 0.6, height * 0.1)
+ 		DrawImage(nil, x + width * 0.45, y + height * 0.2, width * 0.1, height * 0.6)
+diff --git a/src/Classes/CalcBreakdownControl.lua b/src/Classes/CalcBreakdownControl.lua
+index cfb1e8b5c1a8ac5255598500237b522818c2d357..d9589966c1f9a34c99147c2e53b2def4cb29dd1b 100644
+--- a/src/Classes/CalcBreakdownControl.lua
++++ b/src/Classes/CalcBreakdownControl.lua
+@@ -12,6 +12,8 @@ local m_sin = math.sin
+ local m_cos = math.cos
+ local m_pi = math.pi
+ local band = AND64  -- bit.band
++local interface = require("Plugins.Chinese.Interface")
++local typography = require("Plugins.Chinese.Typography")
+ 
+ ---@class CalcBreakdownControl: Control, ControlHost
+ local CalcBreakdownClass = newClass("CalcBreakdownControl", "Control", "ControlHost")
+@@ -593,7 +595,7 @@ function CalcBreakdownClass:DrawBreakdownTable(viewPort, x, y, section)
+ 	local cursorX, cursorY = GetCursorPos()
+ 	if section.label then
+ 		-- Draw table label if able
+-		DrawString(x + 2, y, "LEFT", 16, "VAR", "^7"..section.label..":")
++		DrawString(x + 2, y, "LEFT", 16, "VAR", "^7"..interface.label(section.label)..":")
+ 		y = y + 16
+ 	end
+ 	local colX = x + 4
+@@ -607,7 +609,7 @@ function CalcBreakdownClass:DrawBreakdownTable(viewPort, x, y, section)
+ 				DrawImage(nil, colX - 2, y, 1, section.height - (section.label and 16 or 0) - (section.footer and 12 or 0))
+ 			end
+ 			SetDrawColor(1, 1, 1)
+-			DrawString(colX, y + 2, "LEFT", 16, "VAR", col.label)
++			DrawString(colX, y + 2, "LEFT", 16, "VAR", typography.fitLabel(interface.label(col.label), 16, col.width - 4))
+ 			colX = colX + col.width
+ 		end
+ 	end
+diff --git a/src/Classes/CalcSectionControl.lua b/src/Classes/CalcSectionControl.lua
+index 06fe0f0dc677cef3782c7114e7b67416e5c9072e..06d5417041e989a749ac6081501e2c94276f16c3 100644
+--- a/src/Classes/CalcSectionControl.lua
++++ b/src/Classes/CalcSectionControl.lua
+@@ -6,6 +6,8 @@
+ local t_insert = table.insert
+ local m_max = math.max
+ local m_min = math.min
++local interface = require("Plugins.Chinese.Interface")
++local typography = require("Plugins.Chinese.Typography")
+ 
+ ---@class CalcSectionControl: Control, ControlHost
+ local CalcSectionClass = newClass("CalcSectionControl", "Control", "ControlHost")
+@@ -512,17 +514,17 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
+ 		-- Label
+ 		if not enabled then
+ 			local lx = isOverlay and drawX + 4 or drawX + 3
+-			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", "^8"..(subSec.label or ""))
++			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", "^8"..interface.label(subSec.label or ""))
+ 		else
+ 			local lx = isOverlay and drawX + 4 or drawX + 3
+ 			local textColor = "^7"
+ 			if not isOverlay and self.calcsTab:SearchMatch(subSec.label) then
+ 				textColor = colorCodes.HIGHLIGHT
+ 			end
+-			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", textColor..(subSec.label or "")..":")
++			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", textColor..interface.label(subSec.label or "")..":")
+ 			if subSec.data.extra then
+ 				local ex = lx + DrawStringWidth(16, "VAR BOLD", subSec.label) + (isOverlay and 12 or 10)
+-				DrawString(ex, lineY + 3, "LEFT", 16, "VAR", "^7"..formatCalcStr(subSec.data.extra, actor))
++				DrawString(ex, lineY + 3, "LEFT", 16, "VAR", "^7"..interface.label(formatCalcStr(subSec.data.extra, actor)))
+ 			end
+ 		end
+ 
+@@ -562,10 +564,10 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
+ 							if self.calcsTab:SearchMatch(rowData.label) then
+ 								textColor = colorCodes.HIGHLIGHT
+ 							end
+-							DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", textColor..rowData.label.."^7:")
++							DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", textColor..typography.fitLabel(interface.label(rowData.label), 16, 118).."^7:")
+ 						end
+ 					elseif rowData.label then
+-						DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", "^7"..rowData.label.."^7:")
++						DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", "^7"..typography.fitLabel(interface.label(rowData.label), 16, 118).."^7:")
+ 					end
+ 					for _, colData in ipairs(rowData) do
+ 						local cellX = isOverlay and (drawX + (colData.xOffset or 134)) or colData.x
+@@ -598,7 +600,7 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
+ 
+ 								local textSize = rowData.textSize or 14
+ 								SetViewport(cellX + 3, isOverlay and lineY + 2 or cellY, cellW - 4, 18)
+-								DrawString(1, 9 - textSize / 2, "LEFT", textSize, "VAR", "^7"..formatCalcStr(colData.format, actor, colData))
++								DrawString(1, 9 - textSize / 2, "LEFT", textSize, "VAR", "^7"..interface.label(formatCalcStr(colData.format, actor, colData)))
+ 								SetViewport()
+ 							end
+ 						end
+diff --git a/src/Classes/CalcsTab.lua b/src/Classes/CalcsTab.lua
+index afd2c9d89f59fef12837e84234c1cf671c25853f..8e7ec4b56df9955f3bb8a25411c42d276b918492 100644
+--- a/src/Classes/CalcsTab.lua
++++ b/src/Classes/CalcsTab.lua
+@@ -8,6 +8,8 @@ local ipairs = ipairs
+ local t_insert = table.insert
+ local m_max = math.max
+ local m_floor = math.floor
++local interface = require("Plugins.Chinese.Interface")
++local chineseSearch = require("Plugins.Chinese.Search")
+ 
+ -- Milliseconds of power calculations per frame before yielding back to the UI
+ local powerBuilderFrameBudget = 16
+@@ -484,7 +486,7 @@ end
+ 
+ function CalcsTabClass:SearchMatch(txt)
+ 	local searchStr = self.controls.search.buf:lower()
+-	return string.len(searchStr) > 0 and txt:lower():find(searchStr)
++	return searchStr ~= "" and (txt:lower():find(searchStr, 1, true) or chineseSearch.matches(searchStr, interface.label(txt)))
+ end
+ 
+ -- Build the calculation output tables
+diff --git a/src/Classes/CheckBoxControl.lua b/src/Classes/CheckBoxControl.lua
+index ba8451c875e348d0e0d6a9b3a51c85334824e63a..5ba2614f25871729b16976cde6e32fdfdb4589b7 100644
+--- a/src/Classes/CheckBoxControl.lua
++++ b/src/Classes/CheckBoxControl.lua
+@@ -5,19 +5,28 @@
+ --
+ ---@class CheckBoxControl: Control, TooltipHost
+ local CheckBoxClass = newClass("CheckBoxControl", "Control", "TooltipHost")
++local interface = require("Plugins.Chinese.Interface")
+ 
+ function CheckBoxClass:CheckBoxControl(anchor, rect, label, changeFunc, tooltipText, initialState)
+ 	rect[4] = rect[3] or 0
+ 	self:Control(anchor, rect)
+ 	self:TooltipHost(tooltipText)
+ 	self.label = label
+-	self.labelWidth = DrawStringWidth(self.width - 4, "VAR", label or "") + 5
++	self.labelWidth = type(label) == "string" and DrawStringWidth(self.width - 4, "VAR", interface.label(label)) + 5 or 5
+ 	self.changeFunc = changeFunc
+ 	self.state = initialState
+ 	self.checkImage = nil
+ 	return self
+ end
+ 
++function CheckBoxClass:GetLabelBounds(x, y, size, label)
++	local font = self.labelFontSize or size - 4
++	local width = DrawStringWidth(font, "VAR", label) + 5
++	local height = self.labelHeight or font
++	local alignHeight = self.labelAlignFirstLine and font or height
++	return self.labelRight and x + size or x - width, y + math.floor((size - alignHeight) / 2), width, height, font
++end
++
+ function CheckBoxClass:IsMouseOver()
+ 	if not self:IsShown() then
+ 		return false
+@@ -26,15 +35,11 @@ function CheckBoxClass:IsMouseOver()
+ 	local width, height = self:GetSize()
+ 	local cursorX, cursorY = GetCursorPos()
+ 
+-	-- move x left by label width, increase width by label width
+-	local label = self:GetProperty("label")
+-	if label then
+-		width = width + self.labelWidth
+-		if not self.labelRight then
+-			x = x - self.labelWidth
+-		end
+-	end
+-	return cursorX >= x and cursorY >= y and cursorX < x + width and cursorY < y + height
++	if cursorX >= x and cursorX < x + width and cursorY >= y and cursorY < y + height then return true end
++	local label = interface.label(self:GetProperty("label"))
++	if not label or label == "" then return false end
++	local left, top, labelWidth, labelHeight = self:GetLabelBounds(x, y, width, label)
++	return cursorX >= left and cursorX < left + labelWidth and cursorY >= top and cursorY < top + labelHeight
+ end
+ 
+ function CheckBoxClass:Draw(viewPort, noTooltip)
+@@ -95,12 +100,13 @@ function CheckBoxClass:Draw(viewPort, noTooltip)
+ 	else
+ 		SetDrawColor(0.33, 0.33, 0.33)
+ 	end
+-	local label = self:GetProperty("label")
++	local label = interface.label(self:GetProperty("label"))
+ 	if label then
++		local _, top, _, _, font = self:GetLabelBounds(x, y, size, label)
+ 		if self.labelRight then
+-			DrawString(x + size + 5, y + 2, "LEFT", size - 4, "VAR", label)
++			DrawString(x + size + 5, top, "LEFT", font, "VAR", label)
+ 		else
+-			DrawString(x - 5, y + 2, "RIGHT_X", size - 4, "VAR", label)
++			DrawString(x - 5, top, "RIGHT_X", font, "VAR", label)
+ 		end
+ 	end
+ 	if mOver and not noTooltip then
+diff --git a/src/Classes/ComparePowerReportListControl.lua b/src/Classes/ComparePowerReportListControl.lua
+index 59b94964fac013e42397b237b648502d368de4c4..7fa6c395f3099e971cfffd3da1e9450977a42152 100644
+--- a/src/Classes/ComparePowerReportListControl.lua
++++ b/src/Classes/ComparePowerReportListControl.lua
+@@ -6,6 +6,9 @@
+ 
+ local t_insert = table.insert
+ local t_sort = table.sort
++local interface = require("Plugins.Chinese.Interface")
++local names = require("Plugins.Chinese.PlanningNames")
++local terms = require("Plugins.Chinese.Terms")
+ 
+ ---@class ComparePowerReportListControl: ListControl
+ local ComparePowerReportListClass = newClass("ComparePowerReportListControl", "ListControl")
+@@ -66,7 +69,7 @@ function ComparePowerReportListClass:Draw(viewPort, noTooltip)
+ 		-- Column headers are 18px tall, plus 2px border = start at y+20
+ 		SetViewport(x + 2, y + 20, width - 20, height - 22)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(4, 4, "LEFT", 14, "VAR", self.statusText)
++		DrawString(4, 4, "LEFT", 14, "VAR", interface.label(self.statusText))
+ 		SetViewport()
+ 	end
+ end
+@@ -153,9 +156,15 @@ end
+ 
+ function ComparePowerReportListClass:GetRowValue(column, index, entry)
+ 	if column == 1 then
+-		return (entry.categoryColor or "^7") .. entry.category
++		return (entry.categoryColor or "^7") .. interface.label(entry.category)
+ 	elseif column == 2 then
+-		return (entry.nameColor or "^7") .. entry.name
++		local name = interface.label(entry.name)
++		if entry.category == "Tree" then
++			name = names.passive({ id = entry.nodeId, name = entry.name })
++		elseif entry.itemObj and entry.slotName then
++			name = terms.itemName(entry.itemObj) .. "，" .. interface.label(entry.slotName)
++		end
++		return (entry.nameColor or "^7") .. name
+ 	elseif column == 3 then
+ 		return entry.combinedImpactStr or entry.impactStr or "0"
+ 	elseif column == 4 then
+diff --git a/src/Classes/CompareTab.lua b/src/Classes/CompareTab.lua
+index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b012f4027 100644
+--- a/src/Classes/CompareTab.lua
++++ b/src/Classes/CompareTab.lua
+@@ -8,6 +8,9 @@ local t_remove = table.remove
+ local m_min = math.min
+ local m_max = math.max
+ local m_floor = math.floor
++local interface = require("Plugins.Chinese.Interface")
++local chineseTerms = require("Plugins.Chinese.Terms")
++local typography = require("Plugins.Chinese.Typography")
+ local s_format = string.format
+ local dkjson = require "dkjson"
+ local tradeHelpers = LoadModule("Classes/TradeHelpers")
+@@ -1202,7 +1205,7 @@ local function makeConfigControl(varData, inputTable, configTab, buildObj, sourc
+ 			end)
+ 	elseif varData.type == "list" and varData.list then
+ 		control = new("DropDownControl"):DropDownControl(nil, { 0, 0, 150, 18 },
+-			varData.list, function(index, value)
++			interface.configChoices(varData.list), function(index, value)
+ 				inputTable[varData.var] = value.val
+ 				configTab:UpdateControls()
+ 				configTab:BuildModList()
+@@ -1855,9 +1858,9 @@ function CompareTabClass:Draw(viewPort, inputEvents)
+ 		SetViewport(contentVP.x, contentVP.y, contentVP.width, contentVP.height)
+ 		SetDrawColor(1, 1, 1)
+ 		DrawString(0, 40, "CENTER", 20, "VAR",
+-			"^7No comparison build loaded.")
++			"^7尚未加载对比构筑。")
+ 		DrawString(0, 70, "CENTER", 16, "VAR",
+-			"^7Click " .. colorCodes.POSITIVE .. "Import..." .. "^7 above to import a build to compare against.")
++			"^7点击上方「" .. colorCodes.POSITIVE .. "导入" .. "^7」添加对比构筑。")
+ 		SetViewport()
+ 	else
+ 		-- Position items expanded mode checkbox and item set dropdowns (inside content area, top-left)
+@@ -2190,7 +2193,7 @@ function CompareTabClass:LayoutConfigView(contentVP, compareEntry)
+ 	local hasSearch = searchStr and searchStr:match("%S")
+ 	local function searchMatch(varData)
+ 		if not hasSearch then return true end
+-		local err, match = PCall(string.matchOrPattern, (varData.label or ""):lower(), searchStr)
++		local err, match = PCall(string.matchOrPattern, ((varData.label or "") .. " " .. (interface.config(varData) or "")):lower(), searchStr)
+ 		return not err and match
+ 	end
+ 
+@@ -3111,7 +3114,7 @@ function CompareTabClass:ComparePowerBuilder(compareEntry, powerStat, categories
+ 						-- Only include configs with non-zero impact
+ 						if not impactIsZero then
+ 							-- Build display name with value change description
+-							local displayName = varData.label or varData.var
++							local displayName = interface.config(varData) or varData.var
+ 							displayName = displayName:gsub(":$", "")
+ 
+ 							local pDisplay = stripColors(self:FormatConfigValue(varData, pVal))
+@@ -3222,11 +3225,11 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
+ 
+ 	SetViewport(vp.x, vp.y, vp.width, headerReserve)
+ 	SetDrawColor(1, 1, 1)
+-	DrawString(col1, 4, "LEFT", headerHeight, "VAR", "^7Stat")
++	DrawString(col1, 4, "LEFT", headerHeight, "VAR", "^7属性")
+ 	DrawString(col2R, 4, "RIGHT_X", headerHeight, "VAR", colorCodes.POSITIVE .. primaryName)
+ 	DrawString(col3R, 4, "RIGHT_X", headerHeight, "VAR",
+ 		colorCodes.WARNING .. compareName)
+-	DrawString(col4, 4, "LEFT", headerHeight, "VAR", "^7Difference")
++	DrawString(col4, 4, "LEFT", headerHeight, "VAR", "^7差值")
+ 	SetDrawColor(0.5, 0.5, 0.5)
+ 	DrawImage(nil, 4, headerHeight + 8, vp.width - 8, 2)
+ 
+@@ -3252,7 +3255,7 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
+ 
+ 	-- Header
+ 	SetDrawColor(1, 1, 1)
+-	DrawString(LAYOUT.powerReportLeft, drawY, "LEFT", 20, "VAR", "^7Compare Power Report")
++	DrawString(LAYOUT.powerReportLeft, drawY, "LEFT", 20, "VAR", "^7对比收益报告")
+ 	drawY = drawY + 24
+ 
+ 	-- Run the coroutine driver (advances calculation each frame)
+@@ -3268,7 +3271,7 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
+ 	self.controls.comparePowerStatSelect.y = controlY
+ 
+ 	-- Label for dropdown
+-	DrawString(LAYOUT.powerReportLeft, drawY, "LEFT", 16, "VAR", "^7Metric:")
++	DrawString(LAYOUT.powerReportLeft, drawY, "LEFT", 16, "VAR", "^7" .. interface.label("Metric:"))
+ 
+ 	-- Category checkboxes (positioned to the right of dropdown)
+ 	local checkX = ctrlBaseX + 280
+@@ -3394,7 +3397,7 @@ function CompareTabClass:DrawStatList(drawY, displayStats, primaryOutput, compar
+ 
+ 				-- Draw stat row
+ 				local labelColor = statData.color or "^7"
+-				DrawString(col1, drawY, "LEFT", lineHeight, "VAR", labelColor .. (statData.label or statData.stat))
++				DrawString(col1, drawY, "LEFT", lineHeight, "VAR", labelColor .. interface.label(statData.label or statData.stat))
+ 				DrawString(col2R, drawY, "RIGHT_X", lineHeight, "VAR", "^7" .. primaryStr)
+ 				DrawString(col3R, drawY, "RIGHT_X", lineHeight, "VAR", colorCodes.SPLITPERSONALITY .. compareStr)
+ 				if diffStr ~= "" then
+@@ -3409,7 +3412,7 @@ function CompareTabClass:DrawStatList(drawY, displayStats, primaryOutput, compar
+ 				local valStr = statData.val or ""
+ 				local primaryShown = statData.condFunc(primaryOutput)
+ 				local compareShown = statData.condFunc(compareOutput)
+-				DrawString(col1, drawY, "LEFT", lineHeight, "VAR", labelColor .. statData.label)
++				DrawString(col1, drawY, "LEFT", lineHeight, "VAR", labelColor .. interface.label(statData.label))
+ 				DrawString(col2R, drawY, "RIGHT_X", lineHeight, "VAR", "^7" .. (primaryShown and valStr or "-"))
+ 				DrawString(col3R, drawY, "RIGHT_X", lineHeight, "VAR", colorCodes.WARNING .. (compareShown and valStr or "-"))
+ 				drawY = drawY + lineHeight + 1
+@@ -3520,13 +3523,13 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+ 	local drawY = startY
+ 
+ 	if not item then
+-		DrawString(x, drawY, "LEFT", fontSize, "VAR", "^8(empty)")
++		DrawString(x, drawY, "LEFT", fontSize, "VAR", "^8（空）")
+ 		return lineHeight
+ 	end
+ 
+ 	-- Item name
+ 	local rarityColor = tradeHelpers.getRarityColor(item)
+-	DrawString(x, drawY, "LEFT", 16, "VAR", rarityColor .. item.name)
++	DrawString(x, drawY, "LEFT", 16, "VAR", rarityColor .. chineseTerms.itemName(item))
+ 	drawY = drawY + 18
+ 
+ 	-- Base type label
+@@ -3536,24 +3539,24 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+ 			local weaponData = item.weaponData and item.weaponData[1]
+ 			if weaponData then
+ 				if weaponData.PhysicalDPS then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FPhys DPS: " .. colorCodes.MAGIC .. "%.1f", weaponData.PhysicalDPS))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F物理 DPS：" .. colorCodes.MAGIC .. "%.1f", weaponData.PhysicalDPS))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if weaponData.ElementalDPS then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FEle DPS: " .. colorCodes.MAGIC .. "%.1f", weaponData.ElementalDPS))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F元素 DPS：" .. colorCodes.MAGIC .. "%.1f", weaponData.ElementalDPS))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if weaponData.ChaosDPS then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FChaos DPS: " .. colorCodes.MAGIC .. "%.1f", weaponData.ChaosDPS))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F混沌 DPS：" .. colorCodes.MAGIC .. "%.1f", weaponData.ChaosDPS))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if weaponData.TotalDPS then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FTotal DPS: " .. colorCodes.MAGIC .. "%.1f", weaponData.TotalDPS))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F总 DPS：" .. colorCodes.MAGIC .. "%.1f", weaponData.TotalDPS))
+ 					drawY = drawY + lineHeight
+ 				end
+-				DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FCrit: " .. colorCodes.MAGIC .. "%.2f%%", weaponData.CritChance))
++				DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F暴击率：" .. colorCodes.MAGIC .. "%.2f%%", weaponData.CritChance))
+ 				drawY = drawY + lineHeight
+-				DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FAPS: " .. colorCodes.MAGIC .. "%.2f", weaponData.AttackRate))
++				DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F每秒攻击：" .. colorCodes.MAGIC .. "%.2f", weaponData.AttackRate))
+ 				drawY = drawY + lineHeight
+ 			end
+ 		elseif base.armour then
+@@ -3565,23 +3568,23 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+ 				local energyShield = item:GetArmourDataValue("EnergyShield", level)
+ 				local ward = item:GetArmourDataValue("Ward", level)
+ 				if armour > 0 then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FArmour: " .. colorCodes.MAGIC .. "%d", armour))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F护甲：" .. colorCodes.MAGIC .. "%d", armour))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if evasion > 0 then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FEvasion: " .. colorCodes.MAGIC .. "%d", evasion))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F闪避值：" .. colorCodes.MAGIC .. "%d", evasion))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if energyShield > 0 then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FES: " .. colorCodes.MAGIC .. "%d", energyShield))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F能量护盾：" .. colorCodes.MAGIC .. "%d", energyShield))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if ward > 0 then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FRunic Ward: " .. colorCodes.MAGIC .. "%d", ward))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F符文防护：" .. colorCodes.MAGIC .. "%d", ward))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if armourData.BlockChance and armourData.BlockChance > 0 then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FBlock: " .. colorCodes.MAGIC .. "%d%%", armourData.BlockChance))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F格挡：" .. colorCodes.MAGIC .. "%d%%", armourData.BlockChance))
+ 					drawY = drawY + lineHeight
+ 				end
+ 			end
+@@ -3589,26 +3592,26 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+ 			local flaskData = item.flaskData
+ 			if flaskData then
+ 				if flaskData.lifeTotal then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FLife: " .. colorCodes.MAGIC .. "%d ^x7F7F7F(%.1fs)", flaskData.lifeTotal, flaskData.duration or 0))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F生命：" .. colorCodes.MAGIC .. "%d ^x7F7F7F(%.1fs)", flaskData.lifeTotal, flaskData.duration or 0))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if flaskData.manaTotal then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FMana: " .. colorCodes.MAGIC .. "%d ^x7F7F7F(%.1fs)", flaskData.manaTotal, flaskData.duration or 0))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F魔力：" .. colorCodes.MAGIC .. "%d ^x7F7F7F(%.1fs)", flaskData.manaTotal, flaskData.duration or 0))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if not flaskData.lifeTotal and not flaskData.manaTotal and flaskData.duration then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FDuration: " .. colorCodes.MAGIC .. "%.2fs", flaskData.duration))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F持续时间：" .. colorCodes.MAGIC .. "%.2fs", flaskData.duration))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				if flaskData.chargesUsed and flaskData.chargesMax then
+-					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FCharges: " .. colorCodes.MAGIC .. "%d/%d", flaskData.chargesUsed, flaskData.chargesMax))
++					DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F充能：" .. colorCodes.MAGIC .. "%d/%d", flaskData.chargesUsed, flaskData.chargesMax))
+ 					drawY = drawY + lineHeight
+ 				end
+ 				-- Flask buff mods
+ 				if item.buffModLines then
+ 					for _, modLine in pairs(item.buffModLines) do
+ 						local color = modLine.extra and colorCodes.UNSUPPORTED or colorCodes.MAGIC
+-						DrawString(x, drawY, "LEFT", fontSize, "VAR", color .. modLine.line)
++						DrawString(x, drawY, "LEFT", fontSize, "VAR", color .. chineseTerms.stat(modLine.line))
+ 						drawY = drawY + lineHeight
+ 					end
+ 				end
+@@ -3617,7 +3620,7 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+ 
+ 		-- Quality (if not shown in type-specific section)
+ 		if item.quality and item.quality > 0 and not base.weapon and not base.armour and not base.flask then
+-			DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7FQuality: " .. colorCodes.MAGIC .. "+%d%%", item.quality))
++			DrawString(x, drawY, "LEFT", fontSize, "VAR", s_format("^x7F7F7F品质：" .. colorCodes.MAGIC .. "+%d%%", item.quality))
+ 			drawY = drawY + lineHeight
+ 		end
+ 	end
+@@ -3632,7 +3635,7 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+ 		local drewAny = false
+ 		for _, modLine in ipairs(modListData) do
+ 			if item:CheckModLineVariant(modLine) then
+-				local formatted = itemLib.formatModLine(modLine)
++				local formatted = chineseTerms.coloredStat(itemLib.formatModLine(modLine))
+ 				if formatted then
+ 					if otherModMap then
+ 						local template = tradeHelpers.modLineTemplate(modLine.line)
+@@ -3747,7 +3750,7 @@ function CompareTabClass:DrawItems(vp, compareEntry, inputEvents)
+ 
+ 	local maxDiffW = 0
+ 	for _, diffLabel in ipairs({
+-		"^8(both empty)",
++		"^8（均为空）",
+ 		colorCodes.POSITIVE .. "(match)",
+ 		colorCodes.NEGATIVE .. "(missing)",
+ 		colorCodes.TIP .. "(extra)",
+@@ -3833,12 +3836,13 @@ function CompareTabClass:DrawItems(vp, compareEntry, inputEvents)
+ 	-- Helper: draw a single slot entry (expanded or compact mode).
+ 	-- Closes over drawY, colWidth, cursorX/Y, vp, self, compareEntry, hoverItem/hoverX/Y/W/H/hoverItemsTab.
+ 	local function drawSlotEntry(label, pItem, cItem, copySlotName, equipSlotName, labelW, pWarn, cWarn, slotMissing)
++		label = interface.label(label)
+ 		if self.itemsExpandedMode then
+ 			-- === EXPANDED MODE ===
+ 			SetDrawColor(1, 1, 1)
+ 			DrawString(scrollOffsetX + 10, drawY, "LEFT", 16, "VAR", "^7" .. label .. ":" .. (pWarn or ""))
+ 			local labelEndW = DrawStringWidth(16, "VAR", "^7" .. label .. ":" .. (pWarn or ""))
+-			DrawString(scrollOffsetX + 10 + labelEndW + 8, drawY + 2, "LEFT", 14, "VAR", tradeHelpers.getSlotDiffLabel(pItem, cItem))
++			DrawString(scrollOffsetX + 10 + labelEndW + 8, drawY + 2, "LEFT", 14, "VAR", interface.label(tradeHelpers.getSlotDiffLabel(pItem, cItem)))
+ 
+ 			if cItem then
+ 				local b1Hover, b2Hover, b3Hover, b2X, b2Y, b2W, b2H = tradeHelpers.drawCopyButtons(cursorX, cursorY, scrollOffsetX + contentWidth - 214, drawY + 21, slotMissing, LAYOUT.itemsCopyBtnW, LAYOUT.itemsCopyBtnH, LAYOUT.itemsBuyBtnW, LAYOUT.itemsEquipBtnW)
+@@ -4254,7 +4258,7 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
+ 		local y = startY
+ 		for _, entry in ipairs(displayList) do
+ 			if entry.status == "missing" then
+-				DrawString(xOffset, y, "LEFT", gemFontSize, "VAR", colorCodes.NEGATIVE .. "- " .. entry.name .. "^7")
++				DrawString(xOffset, y, "LEFT", gemFontSize, "VAR", colorCodes.NEGATIVE .. "- " .. interface.label(entry.name) .. "^7")
+ 			elseif entry.gem then
+ 				if highlightSet[entry.gem] then
+ 					SetDrawColor(0.33, 1, 0.33, 0.25)
+@@ -4266,7 +4270,7 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
+ 				if entry.status == "additional" then
+ 					prefix = colorCodes.POSITIVE .. "+ "
+ 				end
+-				DrawString(xOffset, y, "LEFT", gemFontSize, "VAR", prefix .. gemColor .. gemName .. "^7" .. getGemLevelQualityString(entry.gem))
++				DrawString(xOffset, y, "LEFT", gemFontSize, "VAR", prefix .. gemColor .. interface.label(gemName) .. "^7" .. getGemLevelQualityString(entry.gem))
+ 			end
+ 			y = y + gemLineHeight
+ 		end
+@@ -4275,9 +4279,9 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
+ 
+ 	-- Build display lists once and measure widest primary-side content
+ 	local function getGroupLabel(group, idx)
+-		local groupLabel = group.displayLabel or group.label or ("Group " .. idx)
++		local groupLabel = interface.label(group.displayLabel or group.label or ("Group " .. idx))
+ 		if group.slot then
+-			groupLabel = groupLabel .. " (" .. group.slot .. ")"
++			groupLabel = groupLabel .. "（" .. interface.label(group.slot) .. "）"
+ 		end
+ 		return groupLabel
+ 	end
+@@ -4469,7 +4473,7 @@ function CompareTabClass:DrawCalcsSkillHeader(vp, compareEntry, headerHeight, pr
+ 		if control.shown == false or (type(control.shown) == "function" and not control:IsShown()) then
+ 			return false
+ 		end
+-		DrawString(x, cy + 2, "LEFT", 14, "VAR", "^7" .. label .. ":")
++		DrawString(x, cy + 2, "LEFT", 14, "VAR", "^7" .. interface.label(label .. ":"))
+ 		return true
+ 	end
+ 
+@@ -4779,7 +4783,7 @@ function CompareTabClass:DrawCalcs(vp, compareEntry, inputEvents)
+ 				SetDrawColor(sec.colour)
+ 				DrawImage(nil, x + 2, lineY, cardWidth - 4, 2)
+ 				-- Header text
+-				DrawString(x + 3, lineY + 3, "LEFT", 16, "VAR BOLD", "^7" .. subSec.label .. ":")
++				DrawString(x + 3, lineY + 3, "LEFT", 16, "VAR BOLD", "^7" .. interface.label(subSec.label .. ":"))
+ 				-- Show extra info (e.g. "4521/5000 | 3800/4200")
+ 				if subSec.data and subSec.data.extra then
+ 					local extraTextW = DrawStringWidth(16, "VAR BOLD", subSec.label .. ":")
+@@ -4836,7 +4840,7 @@ function CompareTabClass:DrawCalcs(vp, compareEntry, inputEvents)
+ 						DrawImage(nil, x + 2, lineY, labelWidth - 2, 18)
+ 					end
+ 					local textColor = rowData.color or "^7"
+-					DrawString(x + labelWidth, lineY + 1, "RIGHT_X", 16, "VAR", textColor .. rowData.label .. "^7:")
++					DrawString(x + labelWidth, lineY + 1, "RIGHT_X", 16, "VAR", textColor .. typography.fitLabel(interface.label(rowData.label), 16, labelWidth - 10) .. "^7:")
+ 
+ 					-- Primary value column
+ 					if not rowHighlighted then
+@@ -4965,9 +4969,9 @@ function CompareTabClass:DrawConfig(vp, compareEntry, headerOnly)
+ 			SetDrawLayer(nil, 0)
+ 
+ 			-- Draw section label badge
+-			local labelText = sec.name
++			local labelText = interface.label(sec.name)
+ 			if sec.diffCount > 0 then
+-				labelText = labelText .. "  (" .. sec.diffCount .. " diff)"
++				labelText = labelText .. "（" .. sec.diffCount .. " 项差异）"
+ 			end
+ 			local labelWidth = DrawStringWidth(14, "VAR", labelText)
+ 			SetDrawColor(0.66, 0.66, 0.66)
+@@ -4990,10 +4994,9 @@ function CompareTabClass:DrawConfig(vp, compareEntry, headerOnly)
+ 						SetDrawLayer(nil, 0)
+ 					end
+ 					-- Label (reduce font size for long labels, matching ConfigTab behavior)
+-					local labelStr = varData.label or varData.var
+-					local labelSize = DrawStringWidth(14, "VAR", labelStr) > 228 and 12 or 14
++					local labelStr = typography.fitLabel(interface.config(varData) or varData.var, 14, 222)
+ 					SetDrawColor(1, 1, 1)
+-					DrawString(boxX + labelOffset, rowY + 2, "LEFT", labelSize, "VAR",
++					DrawString(boxX + labelOffset, rowY + 2, "LEFT", 14, "VAR",
+ 						"^7" .. labelStr)
+ 					-- Controls are drawn by ControlHost (positioned in LayoutConfigView)
+ 				end
+diff --git a/src/Classes/ConfigTab.lua b/src/Classes/ConfigTab.lua
+index 7f7c9a15a0f2d03dc7351a6953d29a475e19b46b..6d82e120cb53723443bf5fba5ac6a95538f57e57 100644
+--- a/src/Classes/ConfigTab.lua
++++ b/src/Classes/ConfigTab.lua
+@@ -12,6 +12,12 @@ local s_upper = string.upper
+ 
+ local varList = require("Modules.ConfigOptions")
+ local configModBrowser = require("Modules.ConfigModBrowser")
++local interface = require("Plugins.Chinese.Interface")
++local typography = require("Plugins.Chinese.Typography")
++
++local function optionHeight(control, height)
++	return m_max(height, (control.labelHeight or 0) + (control.labelAlignFirstLine and 1 or 0), 16)
++end
+ 
+ ---@class CustomModBlockControl: ControlHost, Control
+ local CustomModBlockClass = newClass("CustomModBlockControl", "ControlHost", "Control")
+@@ -47,6 +53,9 @@ function CustomModBlockClass:CustomModBlockControl(anchor, rect, configTab, bloc
+ 		configTab:BuildModList()
+ 		configTab.build.buildFlag = true
+ 	end)
++	self.controls.titleEdit.inactiveText = function(text)
++		return text == "Default" and interface.label(text) or text
++	end
+ 
+ 	self.controls.addModBtn = new("ButtonControl"):ButtonControl({"LEFT", self.controls.titleEdit, "RIGHT"}, {6, 0, 58, 18}, "^7Add Mod", function()
+ 		configModBrowser.OpenAddModPopup(self.configTab, blockData)
+@@ -194,7 +203,7 @@ function ConfigTabClass:ConfigTab(build)
+ 	local function searchMatch(varData)
+ 		local searchStr = self.controls.search.buf:lower():gsub("[%-%.%+%[%]%$%^%%%?%*]", "%%%0")
+ 		if searchStr and searchStr:match("%S") then
+-			local label = StripEscapes(varData.label or ""):lower()
++			local label = StripEscapes((varData.label or "") .. " " .. (interface.config(varData) or "")):lower()
+ 			local err, match = PCall(string.matchOrPattern, label, searchStr)
+ 			if not err and match then
+ 				return true
+@@ -270,7 +279,7 @@ function ConfigTabClass:ConfigTab(build)
+ 	local lastSection
+ 	for _, varData in ipairs(varList) do
+ 		if varData.section then
+-			lastSection = new("SectionControl"):SectionControl({ "TOPLEFT", self.controls.search, "BOTTOMLEFT" }, { 0, 0, 360, 0 }, varData.section)
++			lastSection = new("SectionControl"):SectionControl({ "TOPLEFT", self.controls.search, "BOTTOMLEFT" }, { 0, 0, 360, 0 }, interface.label(varData.section))
+ 			lastSection.varControlList = { }
+ 			lastSection.col = varData.col
+ 			lastSection.collapsed = false
+@@ -282,7 +291,7 @@ function ConfigTabClass:ConfigTab(build)
+ 				for _, varControl in pairs(section.varControlList) do
+ 					if varControl:IsShown() then
+ 						local _, ctrlHeight = varControl:GetSize()
+-						height = height + m_max(ctrlHeight or varControl.height, 16) + 4
++						height = height + optionHeight(varControl, ctrlHeight or varControl.height) + 4
+ 					end
+ 				end
+ 				return m_max(height, 32)
+@@ -305,12 +314,14 @@ function ConfigTabClass:ConfigTab(build)
+ 		else
+ 			local control
+ 			if varData.type == "check" then
+-				control = new("CheckBoxControl"):CheckBoxControl({ "TOPLEFT", lastSection, "TOPLEFT" }, { 234, 0, 18 }, varData.label, function(state)
++				control = new("CheckBoxControl"):CheckBoxControl({ "TOPLEFT", lastSection, "TOPLEFT" }, { 10, 0, 18 }, interface.config(varData), function(state)
+ 					self.configSets[self.activeConfigSetId].input[varData.var] = state
+ 					self:AddUndoState()
+ 					self:BuildModList()
+ 					self.build.buildFlag = true
+ 				end)
++				control.labelRight = true
++				control.labelAlignFirstLine = true
+ 			elseif varData.type == "count" or varData.type == "integer" or varData.type == "countAllowZero" or varData.type == "float" then
+ 				control = new("EditControl"):EditControl({ "TOPLEFT", lastSection, "TOPLEFT" }, { 234, 0, 90, 18 }, "", nil, ((varData.type == "integer" or varData.type == "countAllowZero") and "^%-%d") or (varData.type == "float" and "^%d.") or "%D", 7, function(buf, placeholder)
+ 					if placeholder then
+@@ -323,7 +334,7 @@ function ConfigTabClass:ConfigTab(build)
+ 					self.build.buildFlag = true
+ 				end)
+ 			elseif varData.type == "list" then
+-				control = new("DropDownControl"):DropDownControl({ "TOPLEFT", lastSection, "TOPLEFT" }, { 234, 0, 118, 16 }, varData.list, function(index, value)
++				control = new("DropDownControl"):DropDownControl({ "TOPLEFT", lastSection, "TOPLEFT" }, { 234, 0, 118, 16 }, interface.configChoices(varData.list), function(index, value)
+ 					self.configSets[self.activeConfigSetId].input[varData.var] = value.val
+ 					self:AddUndoState()
+ 					self:BuildModList()
+@@ -385,8 +396,9 @@ function ConfigTabClass:ConfigTab(build)
+ 				return out
+ 			end
+ 
+-			if varData.tooltip then
+-				t_insert(tooltipFuncs, varData.tooltip)
++			local optionTooltip = interface.configTooltip(varData)
++			if optionTooltip then
++				t_insert(tooltipFuncs, optionTooltip)
+ 			end
+ 
+ 			local conditionSources
+@@ -723,9 +735,21 @@ function ConfigTabClass:ConfigTab(build)
+ 				control.tooltipFunc = varData.tooltipFunc
+ 			end
+ 			local labelControl = control
+-			if varData.label and varData.type ~= "check" then
+-				labelControl = new("LabelControl"):LabelControl({ "RIGHT", control, "LEFT" }, { -4, 0, 0, DrawStringWidth(14, "VAR", varData.label) > 228 and 12 or 14 }, "^7" .. varData.label)
+-				t_insert(self.controls, labelControl)
++			if varData.label then
++				local isCheck = varData.type == "check"
++				local font = 16
++				local width = isCheck and 316 or 222
++				local lines = main:WrapString(interface.config(varData), font, width)
++				for index, line in ipairs(lines) do lines[index] = typography.fitLabel(line, font, width) end
++				local label = table.concat(lines, "\n")
++				control.labelHeight = #lines * font
++				if isCheck then
++					control.label, control.labelFontSize = label, font
++				else
++					labelControl = new("LabelControl"):LabelControl({ "RIGHT", control, "LEFT" }, { -4, 0, 0, control.labelHeight }, "^7" .. label)
++					labelControl.fontSize = font
++					t_insert(self.controls, labelControl)
++				end
+ 			end
+ 			if varData.var then
+ 				self.configSets[self.activeConfigSetId].input[varData.var] = varData.defaultState
+@@ -1132,9 +1156,9 @@ function ConfigTabClass:Draw(viewPort, inputEvents)
+ 			if varControl:IsShown() then
+ 				doShow = true
+ 				local width, height = varControl:GetSize()
+-				height = m_max(height, 16)
+-				varControl.y = y + 2
+-				y = y + height + 4
++				local rowHeight = optionHeight(varControl, height)
++				varControl.y = y + 2 + (varControl.labelAlignFirstLine and 0 or m_floor((rowHeight - height) / 2))
++				y = y + rowHeight + 4
+ 			end
+ 		end
+ 		section.collapsed = collapsed
+diff --git a/src/Classes/DropDownControl.lua b/src/Classes/DropDownControl.lua
+index 1f4d53dc802d0f60f28aed112b9e831182019e75..11d34ee2926d6a115efe5dd9b2f3aaddde18623f 100644
+--- a/src/Classes/DropDownControl.lua
++++ b/src/Classes/DropDownControl.lua
+@@ -7,6 +7,8 @@ local ipairs = ipairs
+ local m_min = math.min
+ local m_max = math.max
+ local m_floor = math.floor
++local interface = require("Plugins.Chinese.Interface")
++local typography = require("Plugins.Chinese.Typography")
+ 
+ local function drawStrikethrough(label, y, lineHeight)
+ 	local strWidth = DrawStringWidth(lineHeight, "VAR", label or "")
+@@ -330,6 +332,7 @@ function DropDownClass:Draw(viewPort, noTooltip)
+ 		end
+ 	end
+ 	SetViewport(x + 2, y + 2, width - height, lineHeight)
++	selLabel = typography.fitLabel(interface.label(selLabel), lineHeight, width - height - 2)
+ 	DrawString(0, 0, "LEFT", lineHeight, "VAR", selLabel or "")
+ 	if selStrikethrough then
+ 		drawStrikethrough(selLabel, 0, lineHeight)
+@@ -394,9 +397,12 @@ function DropDownClass:Draw(viewPort, noTooltip)
+ 				else 
+ 					label = listVal
+ 				end
+-				DrawString(0, y, "LEFT", lineHeight, "VAR", label)
++				local detailWidth = detail and (DrawStringWidth(lineHeight, "VAR", detail) + 22) or 0
++				local displayLabel = typography.fitLabel(interface.label(label), lineHeight,
++					width - (scrollBar.enabled and 22 or 4) - detailWidth)
++				DrawString(0, y, "LEFT", lineHeight, "VAR", displayLabel)
+ 				if type(listVal) == "table" and listVal.strikethrough then
+-					drawStrikethrough(label, y, lineHeight)
++					drawStrikethrough(displayLabel, y, lineHeight)
+ 					if index == self.hoverSel or index == self.selIndex then
+ 						SetDrawColor(1, 1, 1)
+ 					else
+@@ -408,7 +414,7 @@ function DropDownClass:Draw(viewPort, noTooltip)
+ 					dx = DrawStringWidth(lineHeight, "VAR", detail)
+ 					DrawString(width - dx - 4 - 22, y, "LEFT", lineHeight, "VAR", detail)
+ 				end
+-				self:DrawSearchHighlights(label, searchInfo, 0, y, width - 4, lineHeight)
++				if displayLabel == label then self:DrawSearchHighlights(label, searchInfo, 0, y, width - 4, lineHeight) end
+ 			end
+ 		end
+ 		SetDrawColor(1, 1, 1)
+@@ -552,7 +558,7 @@ function DropDownClass:CheckDroppedWidth(enable)
+ 				line = line.label or ""
+ 			end
+ 			  -- +10 to stop clipping
+-			dWidth = m_max(dWidth, DrawStringWidth(lineHeight, "VAR", line or "") + detailWidth + 10)
++			dWidth = m_max(dWidth, DrawStringWidth(lineHeight, "VAR", interface.label(line or "")) + detailWidth + 10)
+ 		end
+ 		  -- no greater than self.maxDroppedWidth
+ 		self.droppedWidth = m_min(dWidth + scrollWidth, self.maxDroppedWidth)
+@@ -563,7 +569,7 @@ function DropDownClass:CheckDroppedWidth(enable)
+ 			end
+ 			-- add 20 to account for the 'down arrow' in the box
+ 			local boxWidth
+-			boxWidth = DrawStringWidth(lineHeight, "VAR", line or "") + 20
++			boxWidth = DrawStringWidth(lineHeight, "VAR", interface.label(line or "")) + 20
+ 			self.width = m_max(m_min(boxWidth, 390), 190)
+ 		end
+ 		
+diff --git a/src/Classes/EditControl.lua b/src/Classes/EditControl.lua
+index f4494124c59755da70c8e0ef133a162c5156704d..b43e63867a079237b244803e87184d32da464f29 100644
+--- a/src/Classes/EditControl.lua
++++ b/src/Classes/EditControl.lua
+@@ -8,6 +8,8 @@ local m_min = math.min
+ local m_floor = math.floor
+ local protected_replace = "*"
+ local utf8 = require('lua-utf8')
++local pasteText = require("Plugins.Chinese.Clipboard")
++local interface = require("Plugins.Chinese.Interface")
+ 
+ local function lastLine(str)
+ 	local lastLineIndex = 1
+@@ -45,7 +47,7 @@ function EditClass:EditControl(anchor, rect, init, prompt, filter, limit, change
+ 	self:UndoHandler()
+ 	self:TooltipHost()
+ 	self:SetText(init or "")
+-	self.prompt = prompt
++	self.prompt = interface.label(prompt)
+ 	self.filter = filter or (main.unicode and "%c" or "^%w%p ")
+ 	self.filterPattern = "["..self.filter.."]"
+ 	self.limit = limit
+@@ -296,7 +298,7 @@ function EditClass:Draw(viewPort, noTooltip)
+ 	if not enabled or not self.hasFocus then
+ 		if self.buf == '' and self.placeholder then
+ 			SetDrawColor(self.disableCol)
+-			DrawString(-self.controls.scrollBarH.offset, -self.controls.scrollBarV.offset, "LEFT", textHeight, self.font, self.placeholder)
++			DrawString(-self.controls.scrollBarH.offset, -self.controls.scrollBarV.offset, "LEFT", textHeight, self.font, interface.label(self.placeholder))
+ 		else
+ 			SetDrawColor(self.inactiveCol)
+ 			if self.inactiveText then
+@@ -406,7 +408,7 @@ function EditClass:Draw(viewPort, noTooltip)
+ 	else
+ 		if self.buf == '' and self.placeholder then
+ 			SetDrawColor(self.disableCol)
+-			DrawString(textX, textY, "LEFT", textHeight, self.font, self.placeholder)
++			DrawString(textX, textY, "LEFT", textHeight, self.font, interface.label(self.placeholder))
+ 		end
+ 		local pre = self.textCol .. self.buf:sub(1, self.caret - 1)
+ 		local post = self.buf:sub(self.caret)
+@@ -528,12 +530,12 @@ function EditClass:OnKeyDown(key, doubleClick)
+ 			end
+ 		end
+ 	elseif key == "v" and ctrl or key == "RIGHTBUTTON" and self.Object:IsMouseOver() and not self.disableRightClickPaste then
+-		local text = Paste()
++		local text = pasteText()
+ 		if text then
+ 			if self.pasteFilter then
+ 				text = self.pasteFilter(text)
+ 			end
+-			text = text:gsub("[\128-\255]","?")
++			if not utf8.isvalid(text) then text = text:gsub("[\128-\255]", "?") end
+ 			if self.sel and self.sel ~= self.caret then
+ 				self:ReplaceSel(text)
+ 			else
+diff --git a/src/Classes/GemSelectControl.lua b/src/Classes/GemSelectControl.lua
+index 11d65c3076799c357b99cc89f55ecc779305108a..fb2185ecdd32e15f71a989c86b1557afe27d2f70 100644
+--- a/src/Classes/GemSelectControl.lua
++++ b/src/Classes/GemSelectControl.lua
+@@ -12,6 +12,8 @@ local m_max = math.max
+ local m_floor = math.floor
+ 
+ local gemTooltip = LoadModule("Classes/GemTooltip")
++local chineseNames = require("Plugins.Chinese.PlanningNames")
++local chineseSearch = require("Plugins.Chinese.Search")
+ 
+ local toolTipText = "Prefix tag searches with a colon and exclude tags with a dash. e.g. :fire:lightning:-cold:area"
+ 
+@@ -25,7 +27,7 @@ local GemSelectClass = newClass("GemSelectControl", "EditControl")
+ ---@param changeFunc fun(...)
+ ---@param forceTooltip boolean
+ function GemSelectClass:GemSelectControl(anchor, rect, skillsTab, index, changeFunc, forceTooltip)
+-	self:EditControl(anchor, rect, nil, nil, "^ %a':-")
++	self:EditControl(anchor, rect)
+ 	self.controls.scrollBar = new("ScrollBarControl"):ScrollBarControl({ "TOPRIGHT", self, "TOPRIGHT" }, { -1, 0, 18, 0 }, (self.height - 4) * 4)
+ 	self.controls.scrollBar.y = function()
+ 		local width, height = self:GetSize()
+@@ -40,6 +42,11 @@ function GemSelectClass:GemSelectControl(anchor, rect, skillsTab, index, changeF
+ 	self.skillsTab = skillsTab
+ 	self.gems = { }
+ 	self:PopulateGemList()
++	self.inactiveText = function(text)
++		local instance = self.skillsTab.displayGroup and self.skillsTab.displayGroup.gemList[self.index]
++		local gem = instance and instance.gemId and self.gems[instance.gemId]
++		return gem and text == gem.name and chineseNames.gem(instance.gemId, gem) or chineseNames.skillLabel(text)
++	end
+ 	self.index = index
+ 	self.gemChangeFunc = changeFunc
+ 	self.forceTooltip = forceTooltip
+@@ -150,7 +157,7 @@ function GemSelectClass:BuildList(buf)
+ 		t_remove(tagsList, 1)
+ 
+ 		-- Search for gem name using increasingly broad search patterns
+-		local lowerSearch = searchTerm:lower()
++		local lowerSearch = searchTerm:lower():gsub("([%%%^%$%(%)%.%[%]%*%+%-%?])", "%%%1")
+ 		local patternList = {
+ 			"^ " .. lowerSearch.."$", -- Exact match
+ 			"^" .. lowerSearch:gsub("%a", " %0%%l+") .. "$", -- Simple abbreviation ("CtF" -> "Cold to Fire")
+@@ -160,7 +167,13 @@ function GemSelectClass:BuildList(buf)
+ 		for i, pattern in ipairs(patternList) do
+ 			local matchList = { }
+ 			for gemId, gemData in pairs(self.gems) do
+-				if self:FilterSupport(gemId, gemData) and not added[gemId] and ((" "..gemData.name:lower()):match(pattern)) then
++				local nameMatches
++				if chineseSearch.isChinese(searchTerm) then
++					nameMatches = chineseNames.gemMatches(searchTerm, gemId, gemData)
++				else
++					nameMatches = (" "..gemData.name:lower()):match(pattern)
++				end
++				if self:FilterSupport(gemId, gemData) and not added[gemId] and nameMatches then
+ 					addThisGem = true
+ 					if #tagsList > 0 then
+ 						for _, tag in ipairs(tagsList) do
+@@ -562,7 +575,7 @@ function GemSelectClass:Draw(viewPort, noTooltip)
+ 					SetDrawColor(colorCodes.INTELLIGENCE)
+ 				end
+ 			end
+-			local gemText = gemData and gemData.name or "<No matches>"
++			local gemText = gemData and chineseNames.gem(gemId, gemData) or "<无匹配结果>"
+ 			DrawString(0, y, "LEFT", height - 4, "VAR", gemText)
+ 			if gemData then
+ 				if gemData.grantedEffect.support and self.sortCache.canSupport[gemId] and self.sortCache.dpsColor[gemId] ~= "" then
+diff --git a/src/Classes/GemTooltip.lua b/src/Classes/GemTooltip.lua
+index 0c364c466061aa2defadefcb9a4a9e9d8117869d..578bde8749642b45e689c018872c3a0639b29cd7 100644
+--- a/src/Classes/GemTooltip.lua
++++ b/src/Classes/GemTooltip.lua
+@@ -5,6 +5,8 @@
+ 
+ local m_max = math.max
+ local m_min = math.min
++local chineseNames = require("Plugins.Chinese.PlanningNames")
++local chineseTerms = require("Plugins.Chinese.Terms")
+ 
+ local GemTooltip = { }
+ 
+@@ -13,6 +15,7 @@ local function getFontSizes()
+ end
+ 
+ local function addDescriptionLine(tooltip, build, statSet, line, stat, index, colorCode)
++	line = chineseTerms.stat(line)
+ 	local fontSizeBig = getFontSizes()
+ 	local source = statSet.statMap[stat] or build.data.skillStatMap[stat]
+ 	local bg = (index % 2 == 0) and "GemHoverModBg" or nil
+@@ -214,7 +217,7 @@ local function addGrantedEffectInfo(tooltip, build, gemInstance, grantedEffect,
+ 	tooltip.center = true
+ 	if grantedEffect.description then
+ 		tooltip:AddSeparator(10)
+-		tooltip:AddLine(fontSizeBig, colorCodes.GEMDESCRIPTION .. grantedEffect.description, "FONTIN ITALIC")
++		tooltip:AddLine(fontSizeBig, colorCodes.GEMDESCRIPTION .. chineseNames.description(grantedEffect.description), "FONTIN ITALIC")
+ 	end
+ 	if displayInstance.corrupted == true then
+ 		tooltip:AddSeparator(10)
+@@ -345,9 +348,11 @@ function GemTooltip.AddGemTooltip(tooltip, build, gemInstance, options)
+ 	end
+ 
+ 	if grantedEffect.name:match("^Spectre:") or grantedEffect.name:match("^Companion:") then
+-		tooltip:AddLine(fontSizeTitle, colorCodes.GEM .. iconNameIndent .. (gemInstance.displayEffect and gemInstance.displayEffect.nameSpec or gemInstance.gemData.name), "FONTIN SC")
++		local name = gemInstance.displayEffect and gemInstance.displayEffect.nameSpec
++			or chineseNames.gem(gemInstance.gemId, gemInstance.gemData)
++		tooltip:AddLine(fontSizeTitle, colorCodes.GEM .. iconNameIndent .. name, "FONTIN SC")
+ 	else
+-		tooltip:AddLine(fontSizeTitle, colorCodes.GEM .. iconNameIndent .. gemInstance.gemData.name, "FONTIN SC")
++		tooltip:AddLine(fontSizeTitle, colorCodes.GEM .. iconNameIndent .. chineseNames.gem(gemInstance.gemId, gemInstance.gemData), "FONTIN SC")
+ 	end
+ 	tooltip:AddLine(fontSizeBig, colorCodes.GEMINFO .. iconTagIndent .. gemInstance.gemData.gemType, "FONTIN SC")
+ 	tooltip:AddSeparator(8)
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 580075ece67e58a4a781f049281974b04b4922f5..a6d05fcd63dae9cd2b1b3814bf52defdbc876bbb 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -3,6 +3,7 @@
+ -- Class: Item
+ -- Equippable item class
+ --
++local chineseItem = require("Plugins.Chinese.ItemImport")
+ local ipairs = ipairs
+ local t_insert = table.insert
+ local t_remove = table.remove
+@@ -93,7 +94,9 @@ local ItemClass = newClass("Item")
+ 
+ function ItemClass:Item(raw, rarity, highQuality)
+ 	if raw then
+-		self:ParseRaw(sanitiseText(raw), rarity, highQuality)
++		local converted, untranslated = chineseItem.convert(raw)
++		self:ParseRaw(untranslated and converted or chineseItem.sanitise(raw), rarity, highQuality)
++		self.untranslatedChineseLines = untranslated
+ 	end
+ 	return self
+ end
+@@ -511,6 +514,10 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
+ 	self.charmLimit = nil
+ 	self.spiritValue = nil
+ 	self.runicItem = nil
++	self.runeOrigin = nil
++	self.unmodifiable = nil
++	self.unidentified = nil
++	self.importedFlavour = { }
+ 	self.quality = nil
+ 	self.canBeAnointed = nil
+ 	self.fractured = nil
+@@ -727,6 +734,14 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
+ 			self.corruptible = false
+ 		elseif line == "Mirrored" then
+ 			self.mirrored = true
++		elseif line == "Unmodifiable" then
++			self.unmodifiable = true
++		elseif line == "Unidentified" then
++			self.unidentified = true
++		elseif line:match("^Rune Origin: ") then
++			self.runeOrigin = line:sub(14)
++		elseif line:match("^Flavour: ") then
++			t_insert(self.importedFlavour, line:sub(10))
+ 		elseif line == "Corrupted" then
+ 			self.corrupted = true
+ 		elseif line == "Twice Corrupted" then
+@@ -2279,6 +2294,18 @@ function ItemClass:BuildRaw()
+ 	if self.mirrored then
+ 		t_insert(rawLines, "Mirrored")
+ 	end
++	if self.runeOrigin then
++		t_insert(rawLines, "Rune Origin: " .. self.runeOrigin)
++	end
++	if self.unmodifiable then
++		t_insert(rawLines, "Unmodifiable")
++	end
++	if self.unidentified then
++		t_insert(rawLines, "Unidentified")
++	end
++	for _, line in ipairs(self.importedFlavour or { }) do
++		t_insert(rawLines, "Flavour: " .. line)
++	end
+ 	if self.sanctified then
+ 		t_insert(rawLines, "Sanctified")
+ 	end
+diff --git a/src/Classes/ItemDBControl.lua b/src/Classes/ItemDBControl.lua
+index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6cad2f9ab7 100644
+--- a/src/Classes/ItemDBControl.lua
++++ b/src/Classes/ItemDBControl.lua
+@@ -3,6 +3,7 @@
+ -- Class: Item DB
+ -- Item DB control.
+ --
++local chineseTerms = require("Plugins.Chinese.Terms")
+ local pairs = pairs
+ local ipairs = ipairs
+ local t_insert = table.insert
+@@ -156,13 +157,14 @@ function ItemDBClass:DoesItemMatchFilters(item)
+ 		local mode = self.controls.searchMode.selIndex
+ 		if mode == 1 or mode == 2 then
+ 			local err, match = PCall(string.matchOrPattern, item.name:lower(), searchStr)
+-			if not err and match then
++			if (not err and match) or chineseTerms.matches(self.controls.search.buf, item.name, chineseTerms.baseName(item.baseName), chineseTerms.templateName(item.title)) then
+ 				found = true
+ 			end
+ 		end
+ 		if mode == 1 or mode == 3 then
+ 			for _, line in pairs(item.enchantModLines) do
+ 				local err, match = PCall(string.matchOrPattern, line.line:lower(), searchStr)
++				match = match or chineseTerms.matches(self.controls.search.buf, line.line)
+ 				if not err and match then
+ 					found = true
+ 					break
+@@ -170,6 +172,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
+ 			end
+ 			for _, line in pairs(item.runeModLines) do
+ 				local err, match = PCall(string.matchOrPattern, line.line:lower(), searchStr)
++				match = match or chineseTerms.matches(self.controls.search.buf, line.line)
+ 				if not err and match then
+ 					found = true
+ 					break
+@@ -177,6 +180,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
+ 			end
+ 			for _, line in pairs(item.implicitModLines) do
+ 				local err, match = PCall(string.matchOrPattern, line.line:lower(), searchStr)
++				match = match or chineseTerms.matches(self.controls.search.buf, line.line)
+ 				if not err and match then
+ 					found = true
+ 					break
+@@ -184,6 +188,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
+ 			end
+ 			for _, line in pairs(item.explicitModLines) do
+ 				local err, match = PCall(string.matchOrPattern, line.line:lower(), searchStr)
++				match = match or chineseTerms.matches(self.controls.search.buf, line.line)
+ 				if not err and match then
+ 					found = true
+ 					break
+@@ -326,7 +331,9 @@ end
+ 
+ function ItemDBClass:GetRowValue(column, index, item)
+ 	if item and column == 1 then
+-		return colorCodes[item.rarity] .. item.name
++		local baseName = chineseTerms.baseName(item.baseName)
++		local title = item.title and chineseTerms.templateName(item.title)
++		return colorCodes[item.rarity] .. (title and title ~= baseName and title .. "，" .. baseName or baseName)
+ 	end
+ end
+ 
+@@ -392,4 +399,4 @@ function ItemDBClass:OnHoverKeyUp(key)
+ 			itemLib.wiki.openItem(item)
+ 		end
+ 	end
+-end
+\ No newline at end of file
++end
+diff --git a/src/Classes/ItemListControl.lua b/src/Classes/ItemListControl.lua
+index 1530d0cfa82df7adc94d589fcadba90020858d25..c63fe8028fdd0ecf08809c33f96bbfabdde61e23 100644
+--- a/src/Classes/ItemListControl.lua
++++ b/src/Classes/ItemListControl.lua
+@@ -6,6 +6,7 @@
+ local pairs = pairs
+ local ipairs = ipairs
+ local t_insert = table.insert
++local chineseTerms = require("Plugins.Chinese.Terms")
+ 
+ ---@class ItemListControl: ListControl
+ local ItemListClass = newClass("ItemListControl", "ListControl")
+@@ -17,7 +18,7 @@ local ItemListClass = newClass("ItemListControl", "ListControl")
+ function ItemListClass:ItemListControl(anchor, rect, itemsTab, forceTooltip)
+ 	self:ListControl(anchor, rect, 16, "VERTICAL", true, itemsTab.itemOrderList, forceTooltip)
+ 	self.itemsTab = itemsTab
+-	self.defaultText = "^x7F7F7FThis is the list of items that have been added to this build.\nYou can add items to this list by dragging them from\none of the other lists, or by clicking 'Add to build' when\nviewing an item."
++	self.defaultText = "^x7F7F7F这里列出当前构筑的装备。\n可从其他列表拖入装备，也可在查看装备时点击「加入构筑」。"
+ 	self.dragTargetList = { }
+ 	self.controls.loadoutFilter = new("DropDownControl"):DropDownControl({ "BOTTOMLEFT", self, "TOPLEFT" }, { 0, -2, 110, 18 }, nil, function()
+ 		self:UpdateList()
+@@ -252,14 +253,14 @@ function ItemListClass:GetRowValue(column, index, itemId)
+ 		if used == "" then
+ 			local slot, itemSet = self.itemsTab:GetEquippedSlotForItem(item)
+ 			if not slot then
+-				used = "  ^9(Unused)"
++				used = "  ^9（未使用）"
+ 			elseif itemSet then
+-				used = "  ^9(Used in '" .. (itemSet.title or "Default") .. "')"
++				used = "  ^9（用于「" .. (itemSet.title or "默认") .. "」）"
+ 			end
+ 		else
+-			used = "  ^9(Used in '" .. used .. "')"
++			used = "  ^9（用于「" .. (used == "Default" and "默认" or used) .. "」）"
+ 		end
+-		return colorCodes[item.rarity] .. item.name .. used
++		return colorCodes[item.rarity] .. chineseTerms.itemName(item) .. used
+ 	end
+ end
+ 
+diff --git a/src/Classes/ItemSlotControl.lua b/src/Classes/ItemSlotControl.lua
+index 2185d03a761493285d4daac50634cfd528e20c89..15bb1a29b80a926df750895df189d8cc50589ade 100644
+--- a/src/Classes/ItemSlotControl.lua
++++ b/src/Classes/ItemSlotControl.lua
+@@ -6,6 +6,8 @@
+ local pairs = pairs
+ local t_insert = table.insert
+ local m_min = math.min
++local interface = require("Plugins.Chinese.Interface")
++local chineseTerms = require("Plugins.Chinese.Terms")
+ 
+ local itemSlotHelper = LoadModule("Modules/ItemSlotHelper")
+ local BuildExportPoE2 = LoadModule("Modules/BuildExportPoE2")
+@@ -123,7 +125,7 @@ function ItemSlotClass:Populate()
+ 	for _, item in pairs(self.itemsTab.items) do
+ 		if self.itemsTab:IsItemValidForSlot(item, self.slotName) then
+ 			t_insert(self.items, item.id)
+-			t_insert(self.list, colorCodes[item.rarity]..item.name)
++			t_insert(self.list, colorCodes[item.rarity]..chineseTerms.itemName(item))
+ 			if item.id == self.selItemId then
+ 				self.selIndex = #self.list
+ 			end
+@@ -168,7 +170,7 @@ end
+ function ItemSlotClass:Draw(viewPort)
+ 	local x, y = self:GetPos()
+ 	local width, height = self:GetSize()
+-	DrawString(x + self.labelOffset, y + 2, "RIGHT_X", height - 4, "VAR", "^7"..self.label..":")
++	DrawString(x + self.labelOffset, y + 2, "RIGHT_X", height - 4, "VAR", "^7"..interface.label(self.label)..":")
+ 	self.DropDownControl:Draw(viewPort)
+ 	self:DrawControls(viewPort)
+ 	if not main.popups[1] and self.nodeId and (self.dropped or (self:IsMouseOver() and (self.otherDragSource or not self.itemsTab.selControl))) then
+@@ -214,4 +216,4 @@ function ItemSlotClass:OnHoverKeyUp(key)
+ 			end
+ 		end
+ 	end
+-end
+\ No newline at end of file
++end
+diff --git a/src/Classes/ItemsTab.lua b/src/Classes/ItemsTab.lua
+index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c2616f15f 100644
+--- a/src/Classes/ItemsTab.lua
++++ b/src/Classes/ItemsTab.lua
+@@ -3,6 +3,10 @@
+ -- Module: Items Tab
+ -- Items tab for the current build.
+ --
++local chineseTerms = require("Plugins.Chinese.Terms")
++local planningNames = require("Plugins.Chinese.PlanningNames")
++local pasteText = require("Plugins.Chinese.Clipboard")
++local interface = require("Plugins.Chinese.Interface")
+ local pairs = pairs
+ local ipairs = ipairs
+ local next = next
+@@ -63,7 +67,7 @@ for _, entry in pairs(data.flavourText) do
+     if entry.name and entry.id and entry.text then
+         flavourLookup[entry.name] = flavourLookup[entry.name] or {}
+         flavourLookup[entry.name][entry.id] = {
+-            text = entry.text,
++            text = planningNames.flavour(entry.id) or entry.text,
+             origin = entry.origin
+         }
+     end
+@@ -282,7 +286,7 @@ function ItemsTabClass:ItemsTab(build)
+ 		local outputCacheRevision
+ 		runeSlot.tooltipFunc = function(tooltip, mode, index, rune)
+ 			if tooltip:CheckForUpdate(rune, self.build.outputRevision) and rune.name ~= "None" then
+-				tooltip:AddLine(16, "^7" .. rune.name)
++				tooltip:AddLine(16, "^7" .. chineseTerms.baseName(rune.name))
+ 				if rune.limit then
+ 					tooltip:AddLine(14, "^7" .. s_format("Limited to: %d", rune.limit))
+ 				end
+@@ -291,7 +295,7 @@ function ItemsTabClass:ItemsTab(build)
+ 				end
+ 				for _, line in ipairs(rune.lines) do
+ 					if not line:match("^Bonded:") then
+-						tooltip:AddLine(14, colorCodes.MAGIC .. line)
++						tooltip:AddLine(14, colorCodes.MAGIC .. chineseTerms.stat(line))
+ 					end
+ 				end
+ 				if rune ~= runeSlot:GetSelValue() then
+@@ -427,18 +431,13 @@ function ItemsTabClass:ItemsTab(build)
+ 		self:EditDisplayItemText()
+ 	end)
+ 	self.controls.displayItemTip = new("LabelControl"):LabelControl({ "TOPLEFT", self.controls.craftDisplayItem, "BOTTOMLEFT" }, { 0, 8, 100, 16 },
+-[[^7Double-click an item from one of the lists,
+-or copy and paste an item from in game
+-(hover over the item and Ctrl+C) to view or edit
+-the item and add it to your build. You can
+-also clone an item within Path of Building by
+-copying and pasting it with Ctrl+C and Ctrl+V.
+-
+-You can Control + Click an item to equip it, or
+-drag it onto the slot.  This will also add it to
+-your build if it's from the unique/template list.
+-If there's 2 slots an item can go in,
+-holding Shift will put it in the second.]])
++[[^7双击列表中的装备查看或编辑。
++在游戏内将鼠标移到装备上，按 Ctrl+C 复制，
++然后在此按 Ctrl+V 导入。也可以复制 PoB 里的装备。
++
++按住 Ctrl 点击装备，或将它拖到槽位，即可穿戴。
++传奇装备或模板会同时加入当前构筑。
++装备有两个可用槽位时，按住 Shift 可放入第二栏。]])
+ 	self.controls.sharedItemList = new("SharedItemListControl"):SharedItemListControl({ "TOPLEFT", self.controls.craftDisplayItem, "BOTTOMLEFT" }, { 0, 232, 340, 308 }, self, true)
+ 
+ 	-- Display item
+@@ -1488,7 +1487,7 @@ function ItemsTabClass:Draw(viewPort, inputEvents)
+ 	for _, event in ipairs(inputEvents) do
+ 		if event.type == "KeyDown" then
+ 			if event.key == "v" and IsKeyDown("CTRL") then
+-				local newItem = Paste()
++				local newItem = pasteText()
+ 				if newItem then
+ 					self:CreateDisplayItemFromRaw(newItem, true)
+ 				end
+@@ -2283,7 +2282,7 @@ for name, runeMods in pairs(data.itemMods.Runes) do
+ 			end
+ 		end
+ 		local order = (runeMod.statOrder and runeMod.statOrder[1]) or (runeMod.bonded and runeMod.bonded.statOrder and runeMod.bonded.statOrder[1]) or 0
+-		t_insert(runeModLines, { name = name, label = runeMod[1], lines = lines, modLines = modLines, mods = mods, req = runeMod.levelReq, order = order, slot = slotType, type = runeMod.type, group = #lines, isSocketBound = runeMod.isSocketBound, localMod = runeMod.localMod, limit = runeMod.limit, canSocketInChakraSlots = runeMod.canSocketInChakraSlots, canSocketInUniqueItems = runeMod.canSocketInUniqueItems, canSocketInJewellery = runeMod.canSocketInJewellery })
++		t_insert(runeModLines, { name = name, label = chineseTerms.stat(runeMod[1]), lines = lines, modLines = modLines, mods = mods, req = runeMod.levelReq, order = order, slot = slotType, type = runeMod.type, group = #lines, isSocketBound = runeMod.isSocketBound, localMod = runeMod.localMod, limit = runeMod.limit, canSocketInChakraSlots = runeMod.canSocketInChakraSlots, canSocketInUniqueItems = runeMod.canSocketInUniqueItems, canSocketInJewellery = runeMod.canSocketInJewellery })
+ 	end
+ end
+ table.sort(runeModLines, function(a, b)
+@@ -2438,10 +2437,10 @@ function ItemsTabClass:UpdateAffixControl(control, item, affixType, outputTable,
+ 			if selAffix == modId then
+ 				control.selIndex = i + 1
+ 			end
+-			local modString = table.concat(mod, "/")
++			local modString = chineseTerms.lines(mod, modId)
+ 			local label = modString
+ 			if item.type == "Flask" then
+-				label = mod.affix .. "   ^8[" .. modString .. "]"
++				label = chineseTerms.affix(modId, mod.affix) .. "   ^8[" .. modString .. "]"
+ 			end
+ 			-- shorten time-lost jewel affix labels to fit the dropdown
+ 			if label and item.baseName:find("Time%-Lost") ~= nil then
+@@ -2459,7 +2458,7 @@ function ItemsTabClass:UpdateAffixControl(control, item, affixType, outputTable,
+ 		for _, modId in ipairs(affixList) do
+ 			local mod = item.affixes[modId]
+ 			if not lastSeries or not tableDeepEquals(lastSeries.statOrder, mod.statOrder) then
+-				local modString = table.concat(mod, "/")
++				local modString = chineseTerms.lines(mod, modId)
+ 				lastSeries = {
+ 					label = modString,
+ 					modList = { },
+@@ -3450,10 +3449,10 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
+ 	local function buildMods(sourceId)
+ 		wipeTable(modList)
+ 		if sourceId == "PREFIX" or sourceId == "SUFFIX" then -- might be implied.
+-			for _, mod in pairs(self.displayItem.affixes) do
++			for modId, mod in pairs(self.displayItem.affixes) do
+ 				if sourceId:lower() == mod.type:lower() and self.displayItem:GetModSpawnWeight(mod) > 0 then
+ 					t_insert(modList, {
+-						label = mod.affix .. "   ^8[" .. table.concat(mod, "/") .. "]",
++						label = chineseTerms.affix(modId, mod.affix) .. "   ^8[" .. chineseTerms.lines(mod, modId) .. "]",
+ 						mod = mod,
+ 						type = "custom",
+ 					})
+@@ -3534,10 +3533,10 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
+ 			local baseType, specificType = self.displayItem:GetSocketedAugmentTypes()
+ 			local tags = data.runeInfluences[specificType] or data.runeInfluences[baseType] or {}
+ 			for _, tag in ipairs(tags) do
+-				for _, mod in pairsSortByKey(self.displayItem.affixes) do
++				for modId, mod in pairsSortByKey(self.displayItem.affixes) do
+ 					if modHasSpawnTag(mod, tag) and self.displayItem:GetModSpawnWeight(mod, { [tag] = true }) > 0 then
+ 						t_insert(modList, {
+-							label = mod.affix .. "   ^8[" .. table.concat(mod, "/") .. "]",
++							label = chineseTerms.affix(modId, mod.affix) .. "   ^8[" .. chineseTerms.lines(mod, modId) .. "]",
+ 							mod = mod,
+ 							type = "custom",
+ 						})
+@@ -3553,19 +3552,19 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
+ 					end
+ 				end
+ 			end
+-			for _, mod in pairs(self.displayItem.affixes) do -- Normal mods for the item can be desecrated as well.
++			for modId, mod in pairs(self.displayItem.affixes) do -- Normal mods for the item can be desecrated as well.
+ 				if (mod.type == "Prefix" or mod.type == "Suffix") and self.displayItem:GetModSpawnWeight(mod) > 0 then
+ 					t_insert(modList, {
+-						label = mod.affix .. "   ^8[" .. table.concat(mod, "/") .. "]",
++						label = chineseTerms.affix(modId, mod.affix) .. "   ^8[" .. chineseTerms.lines(mod, modId) .. "]",
+ 						mod = mod,
+ 						type = "desecrated",
+ 					})
+ 				end
+ 			end
+-			for _, mod in pairs(self.build.data.itemMods.Desecrated) do
++			for modId, mod in pairs(self.build.data.itemMods.Desecrated) do
+ 				if isDesecratedMod(mod) and self.displayItem:GetModSpawnWeight(mod) > 0 then
+ 					t_insert(modList, {
+-						label = mod.affix .. "   " .. "^8[" .. table.concat(mod, "/") .. "]" .. " (" .. (mod.type or "Suffix") .. ") (Desecrated)",
++						label = chineseTerms.affix(modId, mod.affix) .. "   ^8[" .. chineseTerms.lines(mod, modId) .. "]" .. " (" .. (mod.type == "Prefix" and "前缀" or "后缀") .. "，亵渎)",
+ 						mod = mod,
+ 						type = "desecrated",
+ 						desecratedSpecific = true,
+@@ -3681,7 +3680,7 @@ function ItemsTabClass:AddItemSetTooltip(tooltip, itemSet)
+ 		if not slot.nodeId then
+ 			local item = self.items[itemSet[slot.slotName].selItemId]
+ 			if item then
+-				tooltip:AddLine(16, s_format("^7%s: %s%s", slot.slotName, colorCodes[item.rarity], item.name))
++				tooltip:AddLine(16, s_format("^7%s: %s%s", interface.label(slot.slotName), colorCodes[item.rarity], chineseTerms.itemName(item)))
+ 			end
+ 		end
+ 	end
+@@ -3739,10 +3738,10 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 	end
+ 	-- Item name
+ 	if item.title then
+-		tooltip:AddLine(fontSizeTitle, rarityCode..item.title, "FONTIN SC")
+-		tooltip:AddLine(fontSizeTitle, rarityCode..item.baseName:gsub(" %(.+%)",""), "FONTIN SC")
++		tooltip:AddLine(fontSizeTitle, rarityCode..chineseTerms.baseName(item.title), "FONTIN SC")
++		tooltip:AddLine(fontSizeTitle, rarityCode..chineseTerms.baseName(item.baseName:gsub(" %(.+%)","")), "FONTIN SC")
+ 	else
+-		tooltip:AddLine(fontSizeTitle, rarityCode..item.namePrefix..item.baseName:gsub(" %(.+%)","")..item.nameSuffix, "FONTIN SC")
++		tooltip:AddLine(fontSizeTitle, rarityCode..chineseTerms.itemName(item), "FONTIN SC")
+ 	end
+ 	tooltip.runicItem = item.runicItem
+ 	tooltip:AddSeparator(10)
+@@ -3834,7 +3833,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 					if flavour.origin then
+ 						itemOrigin = flavour.origin
+ 					end
+-					flavourText = flavour.text or flavour
++				flavourText = flavour.text or flavour
+ 				end
+ 			end
+ 		end
+@@ -3843,7 +3842,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 	-- Combine base type with origin if available
+ 	local typeStr = base.weapon and self.build.data.weaponTypeInfo[base.type].label or base.type
+ 	if itemOrigin then
+-		typeStr = itemOrigin .. " " .. typeStr
++		typeStr = (itemOrigin == "Vaal" and "瓦尔" or chineseTerms.runeOrigin(itemOrigin) .. " ") .. interface.label(typeStr)
+ 		if itemOrigin == "Vaal" then
+ 			item.mutated = true
+ 		end
+@@ -3924,55 +3923,55 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 		local flaskData = item.flaskData
+ 		if flaskData.lifeTotal then
+ 			if flaskData.lifeGradual ~= 0 then
+-				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FRecovers %s%d ^x7F7F7FLife over %s%.1f0 ^x7F7F7FSeconds",
++				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7F回复 %s%d ^x7F7F7F点生命，持续 %s%.1f0 ^x7F7F7F秒",
+ 					main:StatColor(flaskData.lifeTotal, base.flask.life), flaskData.lifeGradual,
+ 					main:StatColor(flaskData.duration, base.flask.duration), flaskData.duration
+ 					), "FONTIN SC")
+ 			end
+ 			if flaskData.lifeInstant ~= 0 then
+-				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FRecovers %s%d ^x7F7F7FLife instantly", main:StatColor(flaskData.lifeTotal, base.flask.life), flaskData.lifeInstant), "FONTIN SC")
++				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7F立即回复 %s%d ^x7F7F7F点生命", main:StatColor(flaskData.lifeTotal, base.flask.life), flaskData.lifeInstant), "FONTIN SC")
+ 			end
+ 		end
+ 		if flaskData.manaTotal then
+ 			if flaskData.manaGradual ~= 0 then
+-				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FRecovers %s%d ^x7F7F7FMana over %s%.1f0 ^x7F7F7FSeconds",
++				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7F回复 %s%d ^x7F7F7F点魔力，持续 %s%.1f0 ^x7F7F7F秒",
+ 					main:StatColor(flaskData.manaTotal, base.flask.mana), flaskData.manaGradual,
+ 					main:StatColor(flaskData.duration, base.flask.duration), flaskData.duration
+ 					), "FONTIN SC")
+ 			end
+ 			if flaskData.manaInstant ~= 0 then
+-				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FRecovers %s%d ^x7F7F7FMana instantly", main:StatColor(flaskData.manaTotal, base.flask.mana), flaskData.manaInstant), "FONTIN SC")
++				tooltip:AddLine(fontSizeBig, s_format("^x7F7F7F立即回复 %s%d ^x7F7F7F点魔力", main:StatColor(flaskData.manaTotal, base.flask.mana), flaskData.manaInstant), "FONTIN SC")
+ 			end
+ 		end
+-		tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FConsumes %s%d ^x7F7F7Fof %s%d ^x7F7F7FCharges on use",
++		tooltip:AddLine(fontSizeBig, s_format("^x7F7F7F每次消耗 %s%d ^x7F7F7F点充能，上限 %s%d ^x7F7F7F点",
+ 			main:StatColor(flaskData.chargesUsed, base.flask.chargesUsed), flaskData.chargesUsed,
+ 			main:StatColor(flaskData.chargesMax, base.flask.chargesMax), flaskData.chargesMax
+ 			), "FONTIN SC")
+ 		for _, modLine in pairs(item.buffModLines) do
+ 			if modLine.extra then
+-				local line = colorCodes.UNSUPPORTED..modLine.line
++				local line = colorCodes.UNSUPPORTED..chineseTerms.stat(modLine.line)
+ 				line = main.notSupportedModTooltips and (line .. main.notSupportedTooltipText) or line
+ 				tooltip:AddLine(fontSizeBig, line, "FONTIN SC")
+ 			else
+-				tooltip:AddLine(fontSizeBig, colorCodes.MAGIC..modLine.line, "FONTIN SC")
++				tooltip:AddLine(fontSizeBig, colorCodes.MAGIC..chineseTerms.stat(modLine.line), "FONTIN SC")
+ 			end
+ 		end
+ 	elseif base.charm then
+ 		-- Charm-specific info
+ 		local charmData = item.charmData
+ 
+-		tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FLasts %s%.2f ^x7F7F7FSeconds", main:StatColor(charmData.duration, base.charm.duration), charmData.duration), "FONTIN SC")
+-		tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FConsumes %s%d ^x7F7F7Fof %s%d ^x7F7F7FCharges on use",
++		tooltip:AddLine(fontSizeBig, s_format("^x7F7F7F持续 %s%.2f ^x7F7F7F秒", main:StatColor(charmData.duration, base.charm.duration), charmData.duration), "FONTIN SC")
++		tooltip:AddLine(fontSizeBig, s_format("^x7F7F7F每次消耗 %s%d ^x7F7F7F点充能，上限 %s%d ^x7F7F7F点",
+ 			main:StatColor(charmData.chargesUsed, base.charm.chargesUsed), charmData.chargesUsed,
+ 			main:StatColor(charmData.chargesMax, base.charm.chargesMax), charmData.chargesMax
+ 		), "FONTIN SC")
+ 		for _, modLine in pairs(item.buffModLines) do
+ 			if modLine.extra then
+-				local line = colorCodes.UNSUPPORTED..modLine.line
++				local line = colorCodes.UNSUPPORTED..chineseTerms.stat(modLine.line)
+ 				line = main.notSupportedModTooltips and (line .. main.notSupportedTooltipText) or line
+ 				tooltip:AddLine(fontSizeBig, line, "FONTIN SC")
+ 			else
+-				tooltip:AddLine(fontSizeBig, colorCodes.MAGIC..modLine.line, "FONTIN SC")
++				tooltip:AddLine(fontSizeBig, colorCodes.MAGIC..chineseTerms.stat(modLine.line), "FONTIN SC")
+ 			end
+ 		end
+ 	elseif item.type == "Jewel" then
+@@ -4096,7 +4095,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 						formattedModLine = itemLib.formatModLine(modLine, dbMode)
+ 					end
+ 					for _ = 1, variantCount do
+-						tooltip:AddLine(fontSizeBig, formattedModLine, "FONTIN SC", bg, modLine)
++						tooltip:AddLine(fontSizeBig, chineseTerms.coloredStat(formattedModLine), "FONTIN SC", bg, modLine)
+ 					end
+ 
+ 					-- Show mods from granted passives
+@@ -4105,12 +4104,12 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 							local displayed = false
+ 							if node.sd then
+ 								for _, stat in ipairs(node.sd) do
+-									tooltip:AddLine(fontSizeBig, "^x7F7F7F"..stat, "FONTIN SC")
++									tooltip:AddLine(fontSizeBig, "^x7F7F7F"..chineseTerms.passiveStat(stat), "FONTIN SC")
+ 									displayed = true
+ 								end
+ 							end
+ 							if not displayed and node.isJewelSocket then
+-								tooltip:AddLine(fontSizeBig, "^x7F7F7F"..(node.name or "Jewel Socket"), "FONTIN SC")
++								tooltip:AddLine(fontSizeBig, "^x7F7F7F"..(planningNames.passive(node) or "珠宝插槽"), "FONTIN SC")
+ 							end
+ 						end
+ 						-- Add separator only for anoints
+@@ -4131,18 +4130,18 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 			for _, name in ipairs(item.jewelData.clusterJewelNotables) do
+ 				local node = self.build.spec.tree.clusterNodeMap[name]
+ 				if node then
+-					tooltip:AddLine(fontSizeBig, colorCodes.MAGIC .. node.dn, "FONTIN SC")
++					tooltip:AddLine(fontSizeBig, colorCodes.MAGIC .. planningNames.passive(node), "FONTIN SC")
+ 					for _, stat in ipairs(node.sd) do
+-						tooltip:AddLine(fontSizeBig, "^x7F7F7F"..stat, "FONTIN SC")
++						tooltip:AddLine(fontSizeBig, "^x7F7F7F"..chineseTerms.passiveStat(stat), "FONTIN SC")
+ 					end
+ 				end
+ 			end
+ 		elseif item.jewelData.clusterJewelKeystone then
+ 			local node = self.build.spec.tree.clusterNodeMap[item.jewelData.clusterJewelKeystone]
+ 			if node then
+-				tooltip:AddLine(fontSizeBig, colorCodes.MAGIC .. node.dn)
++				tooltip:AddLine(fontSizeBig, colorCodes.MAGIC .. planningNames.passive(node))
+ 				for _, stat in ipairs(node.sd) do
+-					tooltip:AddLine(fontSizeBig, "^x7F7F7F"..stat)
++					tooltip:AddLine(fontSizeBig, "^x7F7F7F"..chineseTerms.passiveStat(stat))
+ 				end
+ 			end
+ 		end
+@@ -4169,6 +4168,13 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 	end
+ 
+ 	-- Show flavour text:
++	if item.runeOrigin then
++		tooltip:AddLine(fontSizeBig, colorCodes.ENCHANTED .. chineseTerms.runeOrigin(item.runeOrigin), "FONTIN SC")
++	end
++	if item.unmodifiable then
++		tooltip:AddLine(fontSizeBig, colorCodes.NEGATIVE .. "不可改变", "FONTIN SC")
++	end
++	if item.importedFlavour and #item.importedFlavour > 0 then flavourText = item.importedFlavour end
+ 	if flavourText then
+ 		for _, line in ipairs(flavourText) do
+ 			tooltip:AddLine(fontSizeBig, colorCodes.UNIQUE .. line, "FONTIN SC ITALIC")
+@@ -4265,38 +4271,38 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 
+ 						if inst > 0 then
+ 							if grad > 0 then
+-								t_insert(stats, s_format("^8Life recovered: ^7%d ^8(^7%d^8 instantly, plus ^7%d ^8over^7 %.2fs^8, and an additional ^7%d ^8over subsequent ^7%.2fs^8)",
++								t_insert(stats, s_format("^8生命回复量：^7%d ^8（立即回复 ^7%d^8，另回复 ^7%d^8，持续 ^7%.2f ^8秒，随后额外回复 ^7%d^8，持续 ^7%.2f ^8秒）",
+ 										inst + grad + totalAdditionalAmount, inst, grad + additionalGrad, lifeDur, leftoverAmount, leftoverDur))
+ 							else
+ 								lifeDur = 0
+-								t_insert(stats, s_format("^8Life recovered: ^7%d ^8(^7%d^8 instantly, and an additional ^7%d ^8over ^7%.2fs^8)",
++								t_insert(stats, s_format("^8生命回复量：^7%d ^8（立即回复 ^7%d^8，额外回复 ^7%d^8，持续 ^7%.2f ^8秒）",
+ 										inst + totalAdditionalAmount, inst, totalAdditionalAmount, 10))
+ 							end
+ 						else
+-							t_insert(stats, s_format("^8Life recovered: ^7%d ^8(^7%d ^8over ^7%.2fs^8, and an additional ^7%d ^8over subsequent ^7%.2fs^8)",
++							t_insert(stats, s_format("^8生命回复量：^7%d ^8（回复 ^7%d^8，持续 ^7%.2f ^8秒，随后额外回复 ^7%d^8，持续 ^7%.2f ^8秒）",
+ 							grad + totalAdditionalAmount, grad + additionalGrad, lifeDur, leftoverAmount, leftoverDur))
+ 						end
+ 					else
+ 						if inst > 0 and grad > 0 then
+-							t_insert(stats, s_format("^8Life recovered: ^7%d ^8(^7%d^8 instantly, plus ^7%d ^8over^7 %.2fs^8)", inst + grad, inst, grad, lifeDur))
++							t_insert(stats, s_format("^8生命回复量：^7%d ^8（立即回复 ^7%d^8，另回复 ^7%d^8，持续 ^7%.2f ^8秒）", inst + grad, inst, grad, lifeDur))
+ 						-- modifiers to recovery amount or duration
+ 						elseif inst + grad ~= flaskData.lifeTotal or (inst == 0 and lifeDur ~= flaskData.duration) then
+ 							if inst > 0 then
+ 								lifeDur = 0
+-								t_insert(stats, s_format("^8Life recovered: ^7%d ^8instantly", inst))
++								t_insert(stats, s_format("^8生命回复量：^7%d ^8（立即）", inst))
+ 							elseif grad > 0 then
+-								t_insert(stats, s_format("^8Life recovered: ^7%d ^8over ^7%.2fs", grad, lifeDur))
++								t_insert(stats, s_format("^8生命回复量：^7%d ^8（持续 ^7%.2f ^8秒）", grad, lifeDur))
+ 							end
+ 						end
+ 					end
+ 				end
+ 				if modDB:Flag(nil, "LifeFlaskAppliesToEnergyShield") then
+ 					if inst > 0 and esGrad > 0 then
+-						t_insert(stats, s_format("^8Energy Shield recovered: ^7%d ^8(^7%d^8 instantly, plus ^7%d ^8over^7 %.2fs^8)", inst + esGrad, inst, esGrad, lifeDur))
++						t_insert(stats, s_format("^8能量护盾回复量：^7%d ^8（立即回复 ^7%d^8，另回复 ^7%d^8，持续 ^7%.2f ^8秒）", inst + esGrad, inst, esGrad, lifeDur))
+ 					elseif inst > 0 and esGrad == 0 then
+-						t_insert(stats, s_format("^8Energy Shield recovered: ^7%d ^8instantly", inst))
++						t_insert(stats, s_format("^8能量护盾回复量：^7%d ^8（立即）", inst))
+ 					elseif inst == 0 and esGrad > 0 then
+-						t_insert(stats, s_format("^8Energy Shield recovered: ^7%d ^8over ^7%.2fs", esGrad, lifeDur))
++						t_insert(stats, s_format("^8能量护盾回复量：^7%d ^8（持续 ^7%.2f ^8秒）", esGrad, lifeDur))
+ 					end
+ 				end
+ 			end
+@@ -4312,25 +4318,25 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 				manaDur = flaskData.duration * (1 + durInc / 100) / (1 + rateInc / 100) / (1 + manaRateInc / 100)
+ 
+ 				if inst > 0 and grad > 0 then
+-					t_insert(stats, s_format("^8Mana recovered: ^7%d ^8(^7%d^8 instantly, plus ^7%d ^8over^7 %.2fs^8)", inst + grad, inst, grad, manaDur))
++					t_insert(stats, s_format("^8魔力回复量：^7%d ^8（立即回复 ^7%d^8，另回复 ^7%d^8，持续 ^7%.2f ^8秒）", inst + grad, inst, grad, manaDur))
+ 				elseif inst + grad ~= flaskData.manaTotal or (inst == 0 and manaDur ~= flaskData.duration) then
+ 					if inst > 0 then
+ 						manaDur = 0
+-						t_insert(stats, s_format("^8Mana recovered: ^7%d ^8instantly", inst))
++						t_insert(stats, s_format("^8魔力回复量：^7%d ^8（立即）", inst))
+ 					elseif grad > 0 then
+-						t_insert(stats, s_format("^8Mana recovered: ^7%d ^8over ^7%.2fs", grad, manaDur))
++						t_insert(stats, s_format("^8魔力回复量：^7%d ^8（持续 ^7%.2f ^8秒）", grad, manaDur))
+ 					end
+ 				end
+ 				if modDB:Flag(nil, "ManaFlaskAppliesToLife") then
+ 					if lifeGrad > 0 then
+-						t_insert(stats, s_format("^8Life recovered: ^7%d ^8over ^7%.2fs", lifeGrad, manaDur))
++						t_insert(stats, s_format("^8生命回复量：^7%d ^8（持续 ^7%.2f ^8秒）", lifeGrad, manaDur))
+ 					end
+ 				end
+ 			end
+ 		end
+ 		local effectMod = 1 + (flaskData.effectInc + effectInc) / 100
+ 		if effectMod ~= 1 then
+-			t_insert(stats, s_format("^8Flask effect modifier: ^7%+d%%", effectMod * 100 - 100))
++			t_insert(stats, s_format("^8药剂效果修正： ^7%+d%%", effectMod * 100 - 100))
+ 		end
+ 		local usedInc = modDB:Sum("INC", nil, "FlaskChargesUsed")
+ 		if item.base.flask.life then
+@@ -4341,7 +4347,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 		end
+ 		if usedInc ~= 0 then
+ 			local used = m_floor(flaskData.chargesUsed * (1 + usedInc / 100))
+-			t_insert(stats, s_format("^8Charges used: ^7%d ^8of ^7%d ^8(^7%d ^8uses)", used, flaskData.chargesMax, m_floor(flaskData.chargesMax / used)))
++			t_insert(stats, s_format("^8消耗充能：^7%d ^8/ ^7%d ^8（可使用 ^7%d ^8次）", used, flaskData.chargesMax, m_floor(flaskData.chargesMax / used)))
+ 		end
+ 		local gainInc = flaskData.gainInc + modDB:Sum("INC", nil, "FlaskChargesGained")
+ 		if item.base.flask.life then
+@@ -4352,7 +4358,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 		end
+ 		local gainMod = flaskData.gainMod * (1 + gainInc / 100)
+ 		if gainMod ~= 1 then
+-			t_insert(stats, s_format("^8Charge gain modifier: ^7%+d%%", gainMod * 100 - 100))
++			t_insert(stats, s_format("^8充能获取量修正： ^7%+d%%", gainMod * 100 - 100))
+ 		end
+ 
+ 		-- charge generation
+@@ -4366,12 +4372,12 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 
+ 		local totalChargesGenerated = chargesGenerated * gainMod
+ 		if totalChargesGenerated > 0 then
+-			t_insert(stats, s_format("^8Charges generated: ^7%.2f^8 per second", totalChargesGenerated))
++			t_insert(stats, s_format("^8每秒生成 ^7%.2f ^8点充能", totalChargesGenerated))
+ 		end
+ 
+ 		local chanceToNotConsumeCharges = m_min(modDB:Sum("BASE", nil, "FlaskChanceNotConsumeCharges"), 100)
+ 		if chanceToNotConsumeCharges ~= 0 then
+-			t_insert(stats, s_format("^8Chance to not consume charges: ^7%d%%", chanceToNotConsumeCharges))
++			t_insert(stats, s_format("^8不消耗充能的几率： ^7%d%%", chanceToNotConsumeCharges))
+ 		end
+ 
+ 		-- flask uptime
+@@ -4435,6 +4441,9 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 		if durInc ~= 0 then
+ 			t_insert(stats, s_format("^8Charm effect duration: ^7%.1f0s", charmData.duration * (1 + durInc / 100)))
+ 		end
++		if charmData.chargeOnKillChance then
++			t_insert(stats, s_format("^8击败敌人时获得 1 点充能的几率：^7%d%%", charmData.chargeOnKillChance))
++		end
+ 
+ 		if stats[1] then
+ 			tooltip:AddLine(14, "^7Effective charm stats:")
+@@ -4478,7 +4487,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 			else
+ 				header = string.format("^7Equipping this item in %s will give you:%s",
+ 					compareSlot.label or compareSlot.slotName,
+-					selItem and "\n(replacing " .. colorCodes[selItem.rarity] .. selItem.name .. "^7)" or "")
++					selItem and "\n（替换 " .. colorCodes[selItem.rarity] .. chineseTerms.itemName(selItem) .. "^7）" or "")
+ 			end
+ 			self.build:AddStatComparesToTooltip(tooltip, calcBase, output, header)
+ 		end
+diff --git a/src/Classes/LabelControl.lua b/src/Classes/LabelControl.lua
+index 194f4d7dedb69a7368c395cd454098ba71b265b6..d3c67cf70151677e7953581656085690f573a491 100644
+--- a/src/Classes/LabelControl.lua
++++ b/src/Classes/LabelControl.lua
+@@ -5,6 +5,7 @@
+ --
+ ---@class LabelControl: Control
+ local LabelClass = newClass("LabelControl", "Control")
++local interface = require("Plugins.Chinese.Interface")
+ 
+ ---@param anchor? Anchor
+ ---@param rect? Rect
+@@ -13,12 +14,12 @@ function LabelClass:LabelControl(anchor, rect, label)
+ 	self:Control(anchor, rect)
+ 	self.label = label
+ 	self.width = function()
+-		return DrawStringWidth(self:GetProperty("height"), "VAR", self:GetProperty("label"))
++		return DrawStringWidth(self.fontSize or self:GetProperty("height"), "VAR", interface.label(self:GetProperty("label")))
+ 	end
+ 	return self
+ end
+ 
+ function LabelClass:Draw()
+ 	local x, y = self:GetPos()
+-	DrawString(x, y, "LEFT", self:GetProperty("height"), "VAR", self:GetProperty("label"))
++	DrawString(x, y, "LEFT", self.fontSize or self:GetProperty("height"), "VAR", interface.label(self:GetProperty("label")))
+ end
+diff --git a/src/Classes/ListControl.lua b/src/Classes/ListControl.lua
+index 1ffc492acbe6e0e1a13007610cdbdad58f4da2fc..a864afd0cbd1d114ce0ff4fc0a1250c576f4e83e 100644
+--- a/src/Classes/ListControl.lua
++++ b/src/Classes/ListControl.lua
+@@ -1,3 +1,6 @@
++local interface = require("Plugins.Chinese.Interface")
++local typography = require("Plugins.Chinese.Typography")
++
+ -- Path of Building
+ --
+ -- Class: List Control
+@@ -305,7 +308,7 @@ function ListClass:Draw(viewPort, noTooltip)
+ 			local label = self:GetColumnProperty(column, "label")
+ 			if label and #label > 0 then
+ 				SetDrawColor(1, 1, 1)
+-				DrawString(colOffset + colWidth/2, 4, "CENTER_X", 12, "VAR", label)
++				DrawString(colOffset + colWidth/2, 4, "CENTER_X", 12, "VAR", typography.fitLabel(interface.label(label), 12, colWidth - 4))
+ 			end
+ 		end
+ 	end
+diff --git a/src/Classes/MinionListControl.lua b/src/Classes/MinionListControl.lua
+index 1a57e7f44e999b33340064b0164efe106c46adc9..05c3baf458d26190dfbebc5da1103be262687e5b 100644
+--- a/src/Classes/MinionListControl.lua
++++ b/src/Classes/MinionListControl.lua
+@@ -11,6 +11,7 @@ local m_max = math.max
+ 
+ ---@class MinionListControl: ListControl
+ local MinionListClass = newClass("MinionListControl", "ListControl")
++local names = require("Plugins.Chinese.PlanningNames")
+ 
+ function MinionListClass:MinionListControl(anchor, rect, data, list, dest, label, showCompanionStats)
+ 	self:ListControl(anchor, rect, 16, "VERTICAL", not dest, list)
+@@ -47,7 +48,7 @@ end
+ function MinionListClass:GetRowValue(column, index, minionId)
+ 	local minion = self.data.minions[minionId]
+ 	if column == 1 then
+-		return minion.name
++		return names.minion(minionId, minion.name)
+ 	end
+ end
+ 
+@@ -59,7 +60,7 @@ function MinionListClass:AddValueTooltip(tooltip, index, minionId)
+ 		local lightningResist = self.showCompanionStats and minion.companionLightningResist or minion.lightningResist
+ 		local chaosResist = self.showCompanionStats and minion.companionChaosResist or minion.chaosResist
+ 		tooltip.center = true
+-		tooltip:AddLine(20, "^7"..minion.name, "FONTIN SC")
++		tooltip:AddLine(20, "^7"..names.minion(minionId, minion.name), "FONTIN SC")
+ 		tooltip.center = false
+ 		tooltip:AddSeparator(10)
+ 		tooltip:AddLine(14, s_format("^7Spectre Reservation: %s%d", colorCodes.SPIRIT, tostring(minion.spectreReservation)))
+diff --git a/src/Classes/MinionSearchListControl.lua b/src/Classes/MinionSearchListControl.lua
+index 7e90ab08993d957593a58d00e0d2ef96a9ae69d1..1bcd43ca21dd63f84450b3bed96d22de7939b7d4 100644
+--- a/src/Classes/MinionSearchListControl.lua
++++ b/src/Classes/MinionSearchListControl.lua
+@@ -7,6 +7,8 @@ local ipairs = ipairs
+ local t_insert = table.insert
+ local t_remove = table.remove
+ local s_format = string.format
++local names = require("Plugins.Chinese.PlanningNames")
++local chineseSearch = require("Plugins.Chinese.Search")
+ 
+ ---@class MinionSearchListControl: MinionListControl
+ local MinionSearchListClass = newClass("MinionSearchListControl", "MinionListControl")
+@@ -57,10 +59,12 @@ end
+ 
+ function MinionSearchListClass:DoesEntryMatchFilters(searchStr, minionId, filterMode)
+ 	if filterMode == 1 or filterMode == 3 then
+-		local err, match = PCall(string.matchOrPattern, self.data.minions[minionId].name:lower(), searchStr)
++		local name = self.data.minions[minionId].name
++		local err, match = PCall(string.matchOrPattern, name:lower(), searchStr)
+ 		if not err and match then
+ 			return true
+ 		end
++		if chineseSearch.matches(searchStr, names.minion(minionId, name)) then return true end
+ 	end
+ 	if filterMode == 2 or filterMode == 3 then
+ 		for _, skillId in ipairs(self.data.minions[minionId].skillList) do
+@@ -69,6 +73,7 @@ function MinionSearchListClass:DoesEntryMatchFilters(searchStr, minionId, filter
+ 				if not err and match then
+ 					return true
+ 				end
++				if chineseSearch.matches(searchStr, names.skillLabel(self.data.skills[skillId].name)) then return true end
+ 			end
+ 		end
+ 	end
+diff --git a/src/Classes/NotesTab.lua b/src/Classes/NotesTab.lua
+index 25f0622f4852ba166b7dd616357eba3bd0be86fb..3bf3b72920b9bc4442f0047712195b1612a684ba 100644
+--- a/src/Classes/NotesTab.lua
++++ b/src/Classes/NotesTab.lua
+@@ -17,9 +17,9 @@ function NotesTabClass:NotesTab(build)
+ 	self.lastContent = ""
+ 	self.showColorCodes = false
+ 
+-	local notesDesc = [[^7You can use Ctrl +/- (or Ctrl+Scroll) to zoom in and out and Ctrl+0 to reset.
+-This field also supports different colors.  Using the caret symbol (^) followed by a Hex code or a number (0-9) will set the color.
+-Below are some common color codes PoB uses:	]]
++	local notesDesc = [[^7按 Ctrl+加减号或 Ctrl+滚轮缩放，按 Ctrl+0 恢复。
++输入 ^ 后跟十六进制色码或数字 0–9，即可切换文字颜色。
++下方是 PoB 的常用颜色。]]
+ 	self.controls.notesDesc = new("LabelControl"):LabelControl({ "TOPLEFT", self, "TOPLEFT" }, { 8, 8, 150, 16 }, notesDesc)
+ 	self.controls.normal = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.controls.notesDesc, "TOPLEFT" }, { 0, 48, 100, 18 }, colorCodes.NORMAL .. "NORMAL", function() self:SetColor(colorCodes.NORMAL) end)
+ 	self.controls.magic = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.controls.normal, "TOPLEFT" }, { 120, 0, 100, 18 }, colorCodes.MAGIC .. "MAGIC", function() self:SetColor(colorCodes.MAGIC) end)
+diff --git a/src/Classes/PartyTab.lua b/src/Classes/PartyTab.lua
+index 06cde5b5bfb29474155d57514f4464ce40a6ee90..fca4d6b19a67826dd8df05d5c0070ee5b1d48eae 100644
+--- a/src/Classes/PartyTab.lua
++++ b/src/Classes/PartyTab.lua
+@@ -60,10 +60,9 @@ function PartyTabClass:PartyTab(build)
+ 		bufferHeightRight = 434,
+ 	}
+ 
+-	local notesDesc = [[^7To import a build it must be exported with "Export support" enabled in the import/export tab
+-	Auras with the highest effect will take priority, your curses will take priority over a support's
+-	
+-	All of these effects can be found in the Calcs tab]]
++	local notesDesc = [[^7在导入／导出页勾选「导出辅助效果」后生成的构筑，才可以导入队伍。
++同类光环取效果最高的一项。你的诅咒优先于队友的诅咒。
++这些效果可在计算页查看。]]
+ 	
+ 	self.controls.notesDesc = new("LabelControl"):LabelControl({"TOPLEFT",self,"TOPLEFT"}, {8, 8, 150, theme.stringHeight}, notesDesc)
+ 	self.controls.notesDesc.width = function()
+diff --git a/src/Classes/PassiveTreeView.lua b/src/Classes/PassiveTreeView.lua
+index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66ae76b625f 100644
+--- a/src/Classes/PassiveTreeView.lua
++++ b/src/Classes/PassiveTreeView.lua
+@@ -4,6 +4,8 @@
+ -- Passive skill tree viewer.
+ -- Draws the passive skill tree, and also maintains the current view settings (zoom level, position, etc)
+ --
++local chineseNames = require("Plugins.Chinese.PlanningNames")
++local chineseTerms = require("Plugins.Chinese.Terms")
+ local pairs = pairs
+ local ipairs = ipairs
+ local t_insert = table.insert
+@@ -1557,6 +1559,11 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
+ 		end
+ 		return need
+ 	end
++	local function searchChinese(label, need)
++		for i = #need, 1, -1 do
++			if chineseTerms.matches(need[i], label) then table.remove(need, i) end
++		end
++	end
+ 
+ 	-- Check recipes
+ 	if needMatches[1] == "oil:" then
+@@ -1575,6 +1582,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
+ 	-- Check node name
+ 	err, needMatches = PCall(search, node.dn:lower(), needMatches)
+ 	if err then return false end
++	if chineseTerms.isChinese(table.concat(needMatches)) then searchChinese(chineseNames.passive(node), needMatches) end
+ 	if #needMatches == 0 then
+ 		return true
+ 	end
+@@ -1587,6 +1595,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
+ 			-- Check display text first
+ 			err, needMatches = PCall(search, line:lower(), needMatches)
+ 			if err then return false end
++			searchChinese(line, needMatches)
+ 			if #needMatches == 0 then
+ 				return true
+ 			end
+@@ -1650,9 +1659,9 @@ function PassiveTreeViewClass:AddNodeName(tooltip, node, build)
+ 	if node.unlockConstraint and node.unlockConstraint.ascendancy then
+ 		tooltip.tooltipHeader = "ORACLE_" .. tooltip.tooltipHeader
+ 	end
+-	local nodeName = node.dn
++	local nodeName = chineseNames.passive(node)
+ 	if main.showFlavourText then
+-		nodeName = "^xF8E6CA" .. node.dn
++		nodeName = "^xF8E6CA" .. nodeName
+ 	end
+ 	tooltip.center = true
+ 	tooltip:AddLine(24, launch.devModeAlt and (node.iname .. " ["..node.id.."]") or nodeName, "FONTIN")
+@@ -1818,6 +1827,7 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
+ 				-- line = line .. "  ^8(Effect increased by "..incSmallPassiveSkillEffect.."%)"
+ 			end
+ 
++			line = chineseTerms.passiveStat(line)
+ 			if line ~= " " and (node.mods[i].extra or not node.mods[i].list) then
+ 				local line = colorCodes.UNSUPPORTED..line
+ 				line = main.notSupportedModTooltips and (line .. main.notSupportedTooltipText) or line
+@@ -2110,7 +2120,7 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
+ 					addedSeparator = true
+ 					tooltip:AddSeparator(14)
+ 				end
+-				tooltip:AddLine(14, colorCodes.WARNING.."Requires allocation of node: "..reqNode.dn)
++				tooltip:AddLine(14, colorCodes.WARNING.."需要先分配天赋："..chineseNames.passive(reqNode))
+ 			end
+ 		end
+ 
+@@ -2207,7 +2217,7 @@ function PassiveTreeViewClass:DrawAllocMode(allocMode, viewPort)
+ 	DrawImage(nil, viewPort.x, viewPort.y + viewPort.height - 20 , viewPort.width, 20)
+ 
+ 	SetDrawColor(1, 1, 1, 1)
+-	DrawString(viewPort.x + 2, viewPort.y + viewPort.height - 20 + 2, "LEFT", 16, "VAR", string.format("^7Allocating Weapon set %d Mode", allocMode))
++	DrawString(viewPort.x + 2, viewPort.y + viewPort.height - 20 + 2, "LEFT", 16, "VAR", string.format("^7正在分配武器组 %d 的天赋", allocMode))
+ 
+ 	SetDrawColor(1, 1, 1, 1)
+ 
+@@ -2227,4 +2237,4 @@ function PassiveTreeViewClass:checkUnlockConstraints(build, node)
+ 			end
+ 	end
+ 	return true
+-end
+\ No newline at end of file
++end
+diff --git a/src/Classes/PopupDialog.lua b/src/Classes/PopupDialog.lua
+index 80afa856b391943511a2ee1c40e984e4eb60c265..aeced1ea75d77aba737e7d11c798257e918c57af 100644
+--- a/src/Classes/PopupDialog.lua
++++ b/src/Classes/PopupDialog.lua
+@@ -4,6 +4,7 @@
+ -- Popup Dialog Box with a configurable list of controls
+ --
+ local m_floor = math.floor
++local interface = require("Plugins.Chinese.Interface")
+ 
+ ---@class PopupDialog: ControlHost, Control
+ local PopupDialogClass = newClass("PopupDialog", "ControlHost", "Control")
+@@ -49,7 +50,7 @@ function PopupDialogClass:Draw(viewPort)
+ 	SetDrawColor(0.1, 0.1, 0.1)
+ 	DrawImage(nil, x + 2, y + 2, width - 4, height - 4)
+ 	-- Draw dialog title box
+-	local title = self:GetProperty("title")
++	local title = interface.label(self:GetProperty("title"))
+ 	local titleWidth = DrawStringWidth(16, "VAR", title)
+ 	local titleX = x + m_floor((width - titleWidth - 8) / 2)
+ 	SetDrawColor(1, 1, 1)
+@@ -93,4 +94,4 @@ function PopupDialogClass:ProcessInput(inputEvents, viewPort)
+ 			end
+ 		end
+ 	end
+-end
+\ No newline at end of file
++end
+diff --git a/src/Classes/PowerReportListControl.lua b/src/Classes/PowerReportListControl.lua
+index 58dc23f73f59535e7e801b9732c02e1d28c02875..2ec118047b6bb3cfcef55a38a3f5fef2c320ec91 100644
+--- a/src/Classes/PowerReportListControl.lua
++++ b/src/Classes/PowerReportListControl.lua
+@@ -7,6 +7,9 @@
+ local t_insert = table.insert
+ local t_remove = table.remove
+ local t_sort = table.sort
++local interface = require("Plugins.Chinese.Interface")
++local names = require("Plugins.Chinese.PlanningNames")
++local terms = require("Plugins.Chinese.Terms")
+ 
+ ---@class PowerReportListControl: ListControl
+ local PowerReportListClass = newClass("PowerReportListControl", "ListControl")
+@@ -27,7 +30,7 @@ function PowerReportListClass:PowerReportListControl(anchor, rect, nodeSelectCal
+ 	self.nodeSelectCallback = nodeSelectCallback
+ 	self.showClusters = false
+ 	self.allocated = false
+-	self.label = "Building Tree..."
++	self.label = interface.label("Building Tree...")
+ 	
+ 	self.controls.filterSelect = new("DropDownControl"):DropDownControl({ "BOTTOMRIGHT", self, "TOPRIGHT" }, { 0, -2, 200, 20 },
+ 		{ "Show Unallocated", "Show Unallocated & Clusters", "Show Allocated" },
+@@ -45,9 +48,9 @@ function PowerReportListClass:SetReport(stat, report)
+ 	self.originalList = report or {}
+ 
+ 	if stat and stat.stat then
+-		self.label = report and "Click to focus node on tree" or "Building Tree..."
++		self.label = interface.label(report and "Click to focus node on tree" or "Building Tree...")
+ 	else
+-		self.label = "^7\""..self.powerColumn.label.."\" not supported.  Select a specific stat from the dropdown."
++		self.label = "^7不支持「"..interface.label(self.powerColumn.label).."」，请从下拉框选择具体属性。"
+ 	end
+ 
+ 	self:ReList()
+@@ -123,10 +126,10 @@ function PowerReportListClass:OnSelClick(index, report, doubleClick)
+ end
+ 
+ function PowerReportListClass:GetRowValue(column, index, report)
+-	return column == 1 and report.type
+-		or column == 2 and report.name
++	return column == 1 and interface.label(report.type)
++		or column == 2 and names.passive(report)
+ 		or column == 3 and report.powerStr
+-		or column == 4 and (report.pathDist == 1000 and "Anoint" or report.pathDist)
++		or column == 4 and (report.pathDist == 1000 and "涂油" or report.pathDist)
+ 		or column == 5 and report.pathPowerStr
+ 		or ""
+ end
+@@ -138,7 +141,7 @@ function PowerReportListClass:AddValueTooltip(tooltip, _, node)
+ 	end
+ 	if tooltip:CheckForUpdate(node) and node.sd then
+ 		for _, line in ipairs(node.sd) do
+-			tooltip:AddLine(16, line)
++			tooltip:AddLine(16, terms.passiveStat(line))
+ 		end
+ 	end
+ end
+diff --git a/src/Classes/SearchHost.lua b/src/Classes/SearchHost.lua
+index 76163f73e33db8e217834272e1e4930180bb4c8a..e83de2a216ec5aeb747e9b82d2e8ce2bceca94a5 100644
+--- a/src/Classes/SearchHost.lua
++++ b/src/Classes/SearchHost.lua
+@@ -5,6 +5,8 @@
+ --
+ 
+ ---@class SearchHost
++local chineseTerms = require("Plugins.Chinese.Terms")
++local interface = require("Plugins.Chinese.Interface")
+ local SearchHostClass = newClass("SearchHost")
+ 
+ function SearchHostClass:SearchHost(listAccessor, valueAccessor, ignoreOrder)
+@@ -86,7 +88,12 @@ local function matchTerm(searchTerm, list, valueAccessor, ignoreOrder)
+ 	local searchInfos = {}
+ 	local searchPatterns = wordsToCaselessPatterns(splitWords(searchTerm))
+ 	for idx, entry in ipairs(list) do
+-		searchInfos[idx] = matchWords(searchPatterns, entry, valueAccessor, ignoreOrder)
++		if chineseTerms.isChinese(searchTerm) then
++			local label = valueAccessor and valueAccessor(entry) or entry
++			searchInfos[idx] = { ranges = {}, matches = chineseTerms.matches(searchTerm, label, interface.label(label)) }
++		else
++			searchInfos[idx] = matchWords(searchPatterns, entry, valueAccessor, ignoreOrder)
++		end
+ 	end
+ 	return searchInfos
+ end
+diff --git a/src/Classes/SectionControl.lua b/src/Classes/SectionControl.lua
+index e0acb6fd2130e9c903bac624d0ea6c71444c09e8..b36fdd597cd1363d46a8ab61cd07264f7fd8c92c 100644
+--- a/src/Classes/SectionControl.lua
++++ b/src/Classes/SectionControl.lua
+@@ -6,6 +6,7 @@
+ 
+ ---@class SectionControl: Control
+ local SectionClass = newClass("SectionControl", "Control")
++local interface = require("Plugins.Chinese.Interface")
+ 
+ function SectionClass:SectionControl(anchor, rect, label)
+ 	self:Control(anchor, rect)
+@@ -22,7 +23,7 @@ function SectionClass:Draw()
+ 	SetDrawColor(0.1, 0.1, 0.1)
+ 	DrawImage(nil, x + 2, y + 2, width - 4, height - 4)
+ 	SetDrawLayer(nil, 0)
+-	local label = self:GetProperty("label")
++	local label = interface.label(self:GetProperty("label"))
+ 	local labelWidth = DrawStringWidth(14, "VAR", label)
+ 	SetDrawColor(0.66, 0.66, 0.66)
+ 	DrawImage(nil, x + 6, y - 8, labelWidth + 6, 18)
+diff --git a/src/Classes/SharedItemListControl.lua b/src/Classes/SharedItemListControl.lua
+index b578a390cb65783aa291250c0f683be66673503c..b3f1652e72771064151345f4eb38e299494f7460 100644
+--- a/src/Classes/SharedItemListControl.lua
++++ b/src/Classes/SharedItemListControl.lua
+@@ -6,6 +6,7 @@
+ local pairs = pairs
+ local t_insert = table.insert
+ local t_remove = table.remove
++local chineseTerms = require("Plugins.Chinese.Terms")
+ 
+ ---@class SharedItemListControl: ListControl
+ local SharedItemListClass = newClass("SharedItemListControl", "ListControl")
+@@ -17,8 +18,8 @@ local SharedItemListClass = newClass("SharedItemListControl", "ListControl")
+ function SharedItemListClass:SharedItemListControl(anchor, rect, itemsTab, forceTooltip)
+ 	self:ListControl(anchor, rect, 16, "VERTICAL", true, main.sharedItemList, forceTooltip)
+ 	self.itemsTab = itemsTab
+-	self.label = "^7Shared items:"
+-	self.defaultText = "^x7F7F7FThis is a list of items that will be shared between all of\nyour builds.\nYou can add items to this list by dragging them from\none of the other lists."
++	self.label = "^7共享装备："
++	self.defaultText = "^x7F7F7F所有构筑都能访问这里的装备。\n可从其他装备列表拖入。"
+ 	self.dragTargetList = { }
+ 	self.controls.delete = new("ButtonControl"):ButtonControl({ "BOTTOMRIGHT", self, "TOPRIGHT" }, { 0, -2, 60, 18 }, "Delete", function()
+ 		self:OnSelDelete(self.selIndex, self.selValue)
+@@ -31,7 +32,7 @@ end
+ 
+ function SharedItemListClass:GetRowValue(column, index, item)
+ 	if column == 1 then
+-		return colorCodes[item.rarity] .. item.name
++		return colorCodes[item.rarity] .. chineseTerms.itemName(item)
+ 	end
+ end
+ 
+@@ -72,7 +73,7 @@ function SharedItemListClass:OnSelCopy(index, item)
+ end
+ 
+ function SharedItemListClass:OnSelDelete(index, item)
+-	main:OpenConfirmPopup("Delete Item", "Are you sure you want to remove '"..item.name.."' from the shared item list?", "Delete", function()
++	main:OpenConfirmPopup("Delete Item", "确定要从共享装备中移除「"..chineseTerms.itemName(item).."」吗？", "Delete", function()
+ 		t_remove(self.list, index)
+ 		self.selIndex = nil
+ 		self.selValue = nil
+diff --git a/src/Classes/SkillListControl.lua b/src/Classes/SkillListControl.lua
+index fac1315dd5279ce52c1fd03a40219c8451466eb3..5d0332e279e2f162d5ebd90eb47fdfda0c4d8d72 100644
+--- a/src/Classes/SkillListControl.lua
++++ b/src/Classes/SkillListControl.lua
+@@ -6,6 +6,7 @@
+ local ipairs = ipairs
+ local t_insert = table.insert
+ local t_remove = table.remove
++local planningNames = require("Plugins.Chinese.PlanningNames")
+ local slot_map = {
+ 	["Weapon 1"] 		= { icon = NewImageHandle(), path = "Assets/icon_weapon.png" },
+ 	["Weapon 2"] 		= { icon = NewImageHandle(), path = "Assets/icon_weapon_2.png" },
+@@ -37,7 +38,7 @@ local SkillListClass = newClass("SkillListControl", "ListControl")
+ function SkillListClass:SkillListControl(anchor, rect, skillsTab)
+ 	self:ListControl(anchor, rect, 16, "VERTICAL", true, skillsTab.socketGroupList)
+ 	self.skillsTab = skillsTab
+-	self.label = "^7Socket Groups:"
++	self.label = "^7插槽组："
+ 	self.controls.delete = new("ButtonControl"):ButtonControl({ "BOTTOMRIGHT", self, "TOPRIGHT" }, { 0, -2, 60, 18 }, "Delete", function()
+ 		self:OnSelDelete(self.selIndex, self.selValue)
+ 	end)
+@@ -80,18 +81,19 @@ end
+ function SkillListClass:GetRowValue(column, index, socketGroup)
+ 	if column == 1 then
+ 		local label = socketGroup.displayLabel or "?"
++		if not socketGroup.label or socketGroup.label == "" then label = planningNames.skillLabel(label) end
+ 		local currentMainSkill = self.skillsTab.build.mainSocketGroup == index
+ 		local disabled = not socketGroup.enabled
+ 		if disabled then
+ 			local colour = currentMainSkill and "" or "^x7F7F7F"
+-			label = colour .. label .. " (Disabled)"
++			label = colour .. label .. "（停用）"
+ 		end
+ 		if currentMainSkill then 
+-			local activeLabel = disabled and " (Forced Active)" or " (Active)"
++			local activeLabel = disabled and "（强制启用）" or "（主技能）"
+ 			label = label .. colorCodes.RELIC .. activeLabel
+ 		end
+ 		if socketGroup.includeInFullDPS then 
+-			label = label .. colorCodes.CUSTOM .. " (FullDPS)"
++			label = label .. colorCodes.CUSTOM .. "（计入总 DPS）"
+ 		end
+ 		return label
+ 	end
+diff --git a/src/Classes/SkillsTab.lua b/src/Classes/SkillsTab.lua
+index 19099f4f5d1dc6d947575de60c00c71be68d4b5e..9ac67362fca4f9c0d3e92b2e40df474536c1130f 100644
+--- a/src/Classes/SkillsTab.lua
++++ b/src/Classes/SkillsTab.lua
+@@ -3,6 +3,12 @@
+ -- Module: Skills Tab
+ -- Skills tab for the current build.
+ --
++local planningNames = require("Plugins.Chinese.PlanningNames")
++local chineseTerms = require("Plugins.Chinese.Terms")
++local function sourceLabel(source)
++	if source.baseName then return chineseTerms.itemName(source) end
++	return planningNames.passive(source) or "???"
++end
+ local pairs = pairs
+ local ipairs = ipairs
+ local t_insert = table.insert
+@@ -99,11 +105,11 @@ function SkillsTabClass:SkillsTab(build)
+ 	self.controls.groupList = new("SkillListControl"):SkillListControl({ "TOPLEFT", self, "TOPLEFT" }, { 20, 54, 360, 300 }, self)
+ 	self.controls.groupTip = new("LabelControl"):LabelControl({ "TOPLEFT", self.controls.groupList, "BOTTOMLEFT" }, { 0, 8, 0, 14 },
+ [[
+-^7Usage Tips:
+-- You can copy/paste socket groups using Ctrl+C and Ctrl+V.
+-- Ctrl + Click to enable/disable socket groups.
+-- Ctrl + Right click to include/exclude in FullDPS calculations.
+-- Right click to set as the Main skill group.
++^7操作提示
++- Ctrl+C 和 Ctrl+V 可复制或粘贴插槽组。
++- Ctrl+左键切换插槽组是否启用。
++- Ctrl+右键切换是否计入总 DPS。
++- 右键将插槽组设为主技能组。
+ ]]
+ 	)
+ 
+@@ -254,12 +260,11 @@ function SkillsTabClass:SkillsTab(build)
+ 	self.controls.sourceNote.label = function()
+ 		local label
+ 		if self.displayGroup.explodeSources then
+-			label = [[^7This is a special group created for the enemy explosion effect,
+-which comes from the following sources:]]
++			label = "^7此技能组由敌人爆炸效果自动生成，效果来源如下"
+ 			for _, source in ipairs(self.displayGroup.explodeSources) do
+-				label = label .. "\n\t" .. colorCodes[source.rarity or "NORMAL"] .. (source.name or source.dn or "???")
++				label = label .. "\n\t" .. colorCodes[source.rarity or "NORMAL"] .. sourceLabel(source)
+ 			end
+-			label = label .. "^7\nYou cannot delete this group, but it will disappear if you lose the above sources."
++			label = label .. "^7\n此技能组无法手动删除。移除上述所有来源后，它会自动消失。"
+ 		end
+ 		return label
+ 	end
+@@ -1656,13 +1661,13 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+ 	self:EnsureSocketGroupDisplaySkills(socketGroup)
+ 	if socketGroup.explodeSources then
+ 		for _, source in ipairs(socketGroup.explodeSources) do
+-			tooltip:AddLine(18, "^7Source: " .. colorCodes[source.rarity or "NORMAL"] .. (source.name or source.dn or "???"))
++			tooltip:AddLine(18, "^7Source: " .. colorCodes[source.rarity or "NORMAL"] .. sourceLabel(source))
+ 		end
+ 		return
+ 	end
+ 	local sourceSingle = socketGroup.sourceItem or socketGroup.sourceNode
+ 	if sourceSingle then
+-		tooltip:AddLine(18, "^7Source: " .. colorCodes[sourceSingle.rarity or "NORMAL"] .. sourceSingle.name)
++		tooltip:AddLine(18, "^7Source: " .. colorCodes[sourceSingle.rarity or "NORMAL"] .. sourceLabel(sourceSingle))
+ 		tooltip:AddSeparator(10)
+ 	end
+ 	local gemShown = { }
+@@ -1674,7 +1679,7 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+ 		for _, skillEffect in ipairs(activeSkill.effectList) do
+ 			tooltip:AddLine(20, string.format("%s%s ^7%d%s/%d%s%s",
+ 				data.skillColorMap[skillEffect.grantedEffect.color or skillEffect.gemData and skillEffect.gemData.grantedEffect.color] or colorCodes.NORMAL,
+-				skillEffect.srcInstance.nameSpec or skillEffect.grantedEffect.name,
++				planningNames.skillLabel(skillEffect.srcInstance.nameSpec or skillEffect.grantedEffect.name),
+ 				skillEffect.srcInstance and skillEffect.srcInstance.level or skillEffect.level,
+ 				(skillEffect.srcInstance and skillEffect.level > skillEffect.srcInstance.level) and colorCodes.MAGIC.."+"..(skillEffect.level - skillEffect.srcInstance.level).."^7" or "",
+ 				skillEffect.srcInstance and skillEffect.srcInstance.quality or skillEffect.quality,
+@@ -1691,7 +1696,7 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+ 			local activeEffect = activeSkill.minion.mainSkill.effectList[1]
+ 			tooltip:AddLine(20, string.format("%s%s ^7%d/%d",
+ 				data.skillColorMap[activeEffect.grantedEffect.color] or colorCodes.NORMAL,
+-				activeEffect.grantedEffect.name,
++				planningNames.skillLabel(activeEffect.grantedEffect.name),
+ 				activeEffect.level,
+ 				activeEffect.quality
+ 			))
+@@ -1712,20 +1717,20 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+ 			local displayEffect = gemInstance.displayEffect or gemInstance
+ 			local grantedEffect = gemInstance.gemData and gemInstance.gemData.grantedEffect or gemInstance.grantedEffect
+ 			if not grantedEffect then
+-				reason = "(Unsupported)"
++				reason = "（暂不支持）"
+ 			elseif not gemInstance.enabled then
+-				reason = "(Disabled)"
++				reason = "（已停用）"
+ 			elseif not socketGroup.enabled then
+ 			elseif grantedEffect.support then
+ 				if displayEffect.superseded then
+-					reason = "(Superseded)"
++					reason = "（已被替代）"
+ 				elseif (not displayEffect.isSupporting or not next(displayEffect.isSupporting)) and #socketGroup.displaySkillList > 0 then
+-					reason = "(Cannot apply to any of the active skills)"
++					reason = "（无法辅助组内的主动技能）"
+ 				end
+ 			end
+ 			tooltip:AddLine(20, string.format("%s%s ^7%d%s/%d%s %s",
+ 				gemInstance.color,
+-				(gemInstance.grantedEffect and gemInstance.grantedEffect.name) or (gemInstance.gemData and gemInstance.gemData.name) or gemInstance.nameSpec,
++				planningNames.skillLabel((gemInstance.grantedEffect and gemInstance.grantedEffect.name) or (gemInstance.gemData and gemInstance.gemData.name) or gemInstance.nameSpec or ""),
+ 				displayEffect.srcInstance and displayEffect.srcInstance.level or displayEffect.level,
+ 				displayEffect.level > gemInstance.level and colorCodes.MAGIC .. "+" .. (displayEffect.level - gemInstance.level) .. "^7" or "",
+ 				displayEffect.srcInstance and displayEffect.srcInstance.quality or displayEffect.quality,
+diff --git a/src/Classes/Tooltip.lua b/src/Classes/Tooltip.lua
+index cbd9a4e94ef969b6f4d790f9b73bb59394037a11..b45bb5492de1f260f18ae7e52371d3e91e173aa2 100644
+--- a/src/Classes/Tooltip.lua
++++ b/src/Classes/Tooltip.lua
+@@ -11,6 +11,7 @@ local m_floor = math.floor
+ local s_find = string.find
+ local s_format = string.format
+ local s_gmatch = string.gmatch
++local interface = require("Plugins.Chinese.Interface")
+ 
+ -- Constants
+ 
+@@ -180,6 +181,7 @@ function TooltipClass:AddLine(size, text, font, background, modLine)
+ 			else
+ 				self.blocks[#self.blocks].height = self.blocks[#self.blocks].height + size + 2
+ 			end
++			line = interface.tooltipLine(line)
+ 			if self.maxWidth then
+ 				for _, wrappedLine in ipairs(main:WrapString(line, size, self.maxWidth - H_PAD)) do
+ 					if activeColour then wrappedLine = activeColour .. wrappedLine end
+diff --git a/src/Classes/TradeHelpers.lua b/src/Classes/TradeHelpers.lua
+index dde26e9ef553d6b8c560f55a0ceff04c4f18775a..cd7c629eed26d4037bbb1437d746c424522159f1 100644
+--- a/src/Classes/TradeHelpers.lua
++++ b/src/Classes/TradeHelpers.lua
+@@ -4,6 +4,7 @@
+ -- Stateless trade mod lookup/matching and item display helper functions
+ --
+ local m_floor = math.floor
++local interface = require("Plugins.Chinese.Interface")
+ 
+ -- The stat description data is big and is only needed once a trade lookup actually runs,
+ -- so it and its precalculated patterns are built lazily
+@@ -501,13 +502,13 @@ function M.drawCompactSlotRow(drawY, slotLabel, pItem, cItem,
+ 	copyBtnW, copyBtnH, buyBtnW, equipBtnW, xOffset, shouldUnderlineLabel)
+ 
+ 	xOffset = xOffset or 0
+-	local pName = pItem and pItem.name or "(empty)"
+-	local cName = cItem and cItem.name or "(empty)"
++	local pName = pItem and pItem.name or interface.label("(empty)")
++	local cName = cItem and cItem.name or interface.label("(empty)")
+ 	if pWarn and pWarn ~= "" then pName = pName .. pWarn end
+ 	if cWarn and cWarn ~= "" then cName = cName .. cWarn end
+ 	local pColor = M.getRarityColor(pItem)
+ 	local cColor = M.getRarityColor(cItem)
+-	local diffLabel = M.getSlotDiffLabel(pItem, cItem)
++	local diffLabel = interface.label(M.getSlotDiffLabel(pItem, cItem))
+ 
+ 	-- Layout positions (fixed 310px box width matching regular Items tab)
+ 	local labelX = 10 + xOffset
+diff --git a/src/Classes/TreeTab.lua b/src/Classes/TreeTab.lua
+index 3108a03889848a1b7c32c94a8c22cb105c759db0..9c43b45d395433e52c5a9934460a9a7a5bcdd1cf 100644
+--- a/src/Classes/TreeTab.lua
++++ b/src/Classes/TreeTab.lua
+@@ -10,6 +10,7 @@ local t_insert = table.insert
+ local t_remove = table.remove
+ local t_sort = table.sort
+ local t_concat = table.concat
++local interface = require("Plugins.Chinese.Interface")
+ local t_maxn = table.maxn
+ local m_max = math.max
+ local m_min = math.min
+@@ -295,7 +296,7 @@ function TreeTabClass:TreeTab(build)
+ 		local message = pathPower and "Building Report Paths" or "Building Power Report"
+ 		message = percent and string.format("%s... (%d%%)", message, percent) or message .. "..."
+ 
+-		self.controls.powerReportList.label = message
++		self.controls.powerReportList.label = interface.label(message)
+ 		self.lastProgressToastUpdate = now
+ 		local toastIndex = findToastIndex("^Building .*Report")
+ 		if toastIndex then
+diff --git a/src/Launch.lua b/src/Launch.lua
+index c9b3c31fba7ca07a5ef5f6ae1990775bedbb88b1..c4f24fb509e13e396cec2fca8a6b4dba0b20fe55 100644
+--- a/src/Launch.lua
++++ b/src/Launch.lua
+@@ -6,7 +6,7 @@
+ --
+ 
+ local startTime = GetTime()
+-APP_NAME = "Path of Building (PoE2)"
++APP_NAME = "Path of Building 2 CN"
+ 
+ SetWindowTitle(APP_NAME)
+ ConExecute("set vid_mode 8")
+diff --git a/src/Modules/Build.lua b/src/Modules/Build.lua
+index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad80655c6c539 100644
+--- a/src/Modules/Build.lua
++++ b/src/Modules/Build.lua
+@@ -3,6 +3,8 @@
+ -- Module: Build
+ -- Loads and manages the current build.
+ --
++local chineseNames = require("Plugins.Chinese.PlanningNames")
++local interface = require("Plugins.Chinese.Interface")
+ local pairs = pairs
+ local ipairs = ipairs
+ local next = next
+@@ -151,7 +153,8 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
+ 		DrawImage(nil, x + 92, y + 1, self.strWidth + 4, 18)
+ 		SetDrawColor(1, 1, 1)
+ 		SetViewport(x, y + 2, self.strWidth + 94, 16)
+-		DrawString(0, 0, "LEFT", 16, "VAR", "Current build:  "..self.buildName)
++		DrawString(0, 0, "LEFT", 16, "VAR", "当前构筑：")
++		DrawString(94, 0, "LEFT", 16, "VAR", self.buildName == "Unnamed build" and not self.dbFileName and "未命名构筑" or self.buildName)
+ 		SetViewport()
+ 		if control:IsMouseInBounds() then
+ 			SetDrawLayer(nil, 10)
+@@ -322,45 +325,45 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
+ 		return buildNameConditional() and 60 or 36
+ 	end
+ 
+-	self.controls.modeImport = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 0, 134, 20 }, "Import/Export Build", function()
++	self.controls.modeImport = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 0, 134, 20 }, "导入／导出构筑", function()
+ 		self.viewMode = "IMPORT"
+ 		self.importTab:RefreshAuthStatus()
+ 	end)
+ 	self.controls.modeImport.locked = function() return self.viewMode == "IMPORT" end
+-	self.controls.modeNotes = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeImport, "RIGHT" }, { 4, 0, 58, 20 }, "Notes", function()
++	self.controls.modeNotes = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeImport, "RIGHT" }, { 4, 0, 58, 20 }, "笔记", function()
+ 		self.viewMode = "NOTES"
+ 	end)
+ 	self.controls.modeNotes.locked = function() return self.viewMode == "NOTES" end
+-	self.controls.modeConfig = new("ButtonControl"):ButtonControl({ "TOPRIGHT", self.anchorSideBar, "TOPLEFT" }, { 300, 0, 100, 20 }, "Configuration", function()
++	self.controls.modeConfig = new("ButtonControl"):ButtonControl({ "TOPRIGHT", self.anchorSideBar, "TOPLEFT" }, { 300, 0, 100, 20 }, "配置", function()
+ 		self.viewMode = "CONFIG"
+ 	end)
+ 	self.controls.modeConfig.locked = function() return self.viewMode == "CONFIG" end
+-	self.controls.modeTree = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 26, 72, 20 }, "Tree", function()
++	self.controls.modeTree = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 26, 72, 20 }, "天赋", function()
+ 		self.viewMode = "TREE"
+ 	end)
+ 	self.controls.modeTree.locked = function() return self.viewMode == "TREE" end
+-	self.controls.modeSkills = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeTree, "RIGHT" }, { 4, 0, 72, 20 }, "Skills", function()
++	self.controls.modeSkills = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeTree, "RIGHT" }, { 4, 0, 72, 20 }, "技能", function()
+ 		self.viewMode = "SKILLS"
+ 	end)
+ 	self.controls.modeSkills.locked = function() return self.viewMode == "SKILLS" end
+-	self.controls.modeItems = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeSkills, "RIGHT" }, { 4, 0, 72, 20 }, "Items", function()
++	self.controls.modeItems = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeSkills, "RIGHT" }, { 4, 0, 72, 20 }, "装备", function()
+ 		self.viewMode = "ITEMS"
+ 	end)
+ 	self.controls.modeItems.locked = function() return self.viewMode == "ITEMS" end
+-	self.controls.modeCalcs = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeItems, "RIGHT" }, { 4, 0, 72, 20 }, "Calcs", function()
++	self.controls.modeCalcs = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeItems, "RIGHT" }, { 4, 0, 72, 20 }, "计算", function()
+ 		self.viewMode = "CALCS"
+ 	end)
+ 	self.controls.modeCalcs.locked = function() return self.viewMode == "CALCS" end
+-	self.controls.modeParty = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 52, 72, 20 }, "Party", function()
++	self.controls.modeParty = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 52, 72, 20 }, "队伍", function()
+ 		self.viewMode = "PARTY"
+ 	end)
+ 	self.controls.modeParty.locked = function() return self.viewMode == "PARTY" end
+-	self.controls.modeCompare = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeParty, "RIGHT" }, { 4, 0, 72, 20 }, "Compare", function()
++	self.controls.modeCompare = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.modeParty, "RIGHT" }, { 4, 0, 72, 20 }, "对比", function()
+ 		self.viewMode = "COMPARE"
+ 	end)
+ 	self.controls.modeCompare.locked = function() return self.viewMode == "COMPARE" end
+ 	-- Skills
+-	self.controls.mainSkillLabel = new("LabelControl"):LabelControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 80, 300, 16 }, "^7Main Skill:")
++	self.controls.mainSkillLabel = new("LabelControl"):LabelControl({ "TOPLEFT", self.anchorSideBar, "TOPLEFT" }, { 0, 80, 300, 16 }, "^7主技能：")
+ 	self.controls.mainSocketGroup = new("DropDownControl"):DropDownControl({ "TOPLEFT", self.controls.mainSkillLabel, "BOTTOMLEFT" }, { 0, 2, 300, 18 }, nil, function(index, value)
+ 		self.mainSocketGroup = index
+ 		self.modFlag = true
+@@ -500,7 +503,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
+ 		if #self.controls.warnings.lines > 0 then
+ 			local count = 0
+ 			for _ in pairs(self.controls.warnings.lines) do count = count + 1 end
+-			control.str = string.format(colorCodes.NEGATIVE.."%d Warnings", count)
++			control.str = string.format(colorCodes.NEGATIVE.."%d 条警告", count)
+ 			local x, y = control:GetPos()
+ 			local width, height = control:GetSize()
+ 			DrawString(x, y + 2, "LEFT", 16, "FIXED", control.str)
+@@ -1535,12 +1538,12 @@ function buildMode:UpdateClassDropdowns(treeVersion)
+ 		for i = 0, #class.classes do
+ 			local ascendClass = class.classes[i]
+ 			t_insert(ascendancies, {
+-				label = ascendClass.name,
++				label = chineseNames.ascendancy(ascendClass.name),
+ 				ascendClassId = i,
+ 			})
+ 		end
+ 		t_insert(self.controls.classDrop.list, {
+-			label = class.name,
++			label = chineseNames.character(class.name),
+ 			classId = classId,
+ 			ascendancies = ascendancies,
+ 		})
+@@ -1893,7 +1896,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(0,0,0,1)
+ 		DrawImage(nil, xPos-76, yPos-8, 241, 34)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + 45, yPos, "CENTER_X", 18, "VAR BOLD", self.labelText or "Monster Stats")
++		DrawString(xPos + 45, yPos, "CENTER_X", 18, "VAR BOLD", interface.label(self.labelText or "Monster Stats"))
+ 	end
+ 	controls.minionGemLevelLabel = new("LabelControl"):LabelControl({ "BOTTOM", controls.minionNameLabel, "TOP" }, { 24, 271, 0, 16 }, "Gem Level:")
+ 	controls.minionGemLevel = new("EditControl"):EditControl({ "LEFT", controls.minionGemLevelLabel, "RIGHT" }, { 4, 0, 60, 20 }, 20, nil, "%D", 3, function()
+@@ -1905,7 +1908,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 	controls.lifeLabel.Draw = function(self, view)
+ 		local xPos, yPos = self:GetPos()
+ 		local boxWidth, boxHeight = 120, 50
+-		local labelWidth = DrawStringWidth(16, "VAR BOLD", "LIFE")
++		local labelWidth = DrawStringWidth(16, "VAR BOLD", interface.label("LIFE"))
+ 		SetDrawColor(colorCodes.LIFE)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
+ 		SetDrawColor(0, 0, 0, 1)
+@@ -1913,7 +1916,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(colorCodes.LIFE)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", "LIFE")
++		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", interface.label("LIFE"))
+ 		if self.lifeValue then
+ 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.lifeValue)
+ 		end
+@@ -1922,7 +1925,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 	controls.energyshieldLabel.Draw = function(self, view)
+ 		local xPos, yPos = self:GetPos()
+ 		local boxWidth, boxHeight = 120, 50
+-		local labelWidth = DrawStringWidth(16, "VAR BOLD", "ENERGY SHIELD")
++		local labelWidth = DrawStringWidth(16, "VAR BOLD", interface.label("ENERGY SHIELD"))
+ 		SetDrawColor(colorCodes.ES)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
+ 		SetDrawColor(0, 0, 0, 1)
+@@ -1930,7 +1933,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(colorCodes.ES)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", "ENERGY SHIELD")
++		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", interface.label("ENERGY SHIELD"))
+ 		if self.energyShieldValue then
+ 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.energyShieldValue)
+ 		end
+@@ -1939,7 +1942,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 	controls.armourLabel.Draw = function(self, view)
+ 		local xPos, yPos = self:GetPos()
+ 		local boxWidth, boxHeight = 120, 50
+-		local labelWidth = DrawStringWidth(16, "VAR BOLD", "ARMOUR")
++		local labelWidth = DrawStringWidth(16, "VAR BOLD", interface.label("ARMOUR"))
+ 		SetDrawColor(colorCodes.NORMAL)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
+ 		SetDrawColor(0, 0, 0, 1)
+@@ -1947,7 +1950,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(colorCodes.NORMAL)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", "ARMOUR")
++		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", interface.label("ARMOUR"))
+ 		if self.armourValue then
+ 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.armourValue)
+ 		end
+@@ -1956,7 +1959,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 	controls.evasionLabel.Draw = function(self, view)
+ 		local xPos, yPos = self:GetPos()
+ 		local boxWidth, boxHeight = 120, 50
+-		local labelWidth = DrawStringWidth(16, "VAR BOLD", "EVASION")
++		local labelWidth = DrawStringWidth(16, "VAR BOLD", interface.label("EVASION"))
+ 		SetDrawColor(colorCodes.EVASION)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
+ 		SetDrawColor(0, 0, 0, 1)
+@@ -1964,7 +1967,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(colorCodes.EVASION)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", "EVASION")
++		DrawString(xPos + (labelWidth / 2), yPos, "CENTER_X", 16, "VAR BOLD", interface.label("EVASION"))
+ 		if self.evasionValue then
+ 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.evasionValue)
+ 		end
+@@ -1973,7 +1976,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 	controls.blockLabel.Draw = function(self, view)
+ 		local xPos, yPos = self:GetPos()
+ 		local boxWidth, boxHeight = 120, 50
+-		local labelWidth = DrawStringWidth(16, "VAR BOLD", "BLOCK")
++		local labelWidth = DrawStringWidth(16, "VAR BOLD", interface.label("BLOCK"))
+ 		SetDrawColor(colorCodes.NORMAL)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
+ 		SetDrawColor(0, 0, 0, 1)
+@@ -1981,7 +1984,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(colorCodes.NORMAL)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + labelWidth / 2, yPos, "CENTER_X", 16, "VAR BOLD", "BLOCK")
++		DrawString(xPos + labelWidth / 2, yPos, "CENTER_X", 16, "VAR BOLD", interface.label("BLOCK"))
+ 		if self.blockValue then
+ 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.blockValue)
+ 		end
+@@ -1990,7 +1993,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 	controls.resistsLabel.Draw = function(self, view)
+ 		local xPos, yPos = self:GetPos()
+ 		local boxWidth, boxHeight = 120, 50
+-		local labelWidth = DrawStringWidth(16, "VAR BOLD", "RESISTS")
++		local labelWidth = DrawStringWidth(16, "VAR BOLD", interface.label("RESISTS"))
+ 		SetDrawColor(colorCodes.DEFENCE)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
+ 		SetDrawColor(0, 0, 0, 1)
+@@ -1998,7 +2001,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(colorCodes.DEFENCE)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + labelWidth / 2, yPos, "CENTER_X", 16, "VAR BOLD", "RESISTS")
++		DrawString(xPos + labelWidth / 2, yPos, "CENTER_X", 16, "VAR BOLD", interface.label("RESISTS"))
+ 		if self.resistsValue then
+ 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.resistsValue)
+ 		end
+@@ -2007,7 +2010,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 	controls.movementSpeedLabel.Draw = function(self, view)
+ 		local xPos, yPos = self:GetPos()
+ 		local boxWidth, boxHeight = 244, 50
+-		local labelWidth = DrawStringWidth(16, "VAR BOLD", "MOVEMENT SPEED")
++		local labelWidth = DrawStringWidth(16, "VAR BOLD", interface.label("MOVEMENT SPEED"))
+ 		SetDrawColor(colorCodes.DEFENCE)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
+ 		SetDrawColor(0, 0, 0, 1)
+@@ -2015,7 +2018,7 @@ function buildMode:OpenSpectreLibrary(library)
+ 		SetDrawColor(colorCodes.DEFENCE)
+ 		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
+ 		SetDrawColor(1, 1, 1)
+-		DrawString(xPos + labelWidth / 2, yPos, "CENTER_X", 16, "VAR BOLD", "MOVEMENT SPEED")
++		DrawString(xPos + labelWidth / 2, yPos, "CENTER_X", 16, "VAR BOLD", interface.label("MOVEMENT SPEED"))
+ 		if self.movementSpeedValue then
+ 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.movementSpeedValue)
+ 		end
+@@ -2403,12 +2406,13 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+ 						for _, skillData in ipairs(actor.output.SkillDPS) do
+ 							local triggerStr = ""
+ 							if skillData.trigger and skillData.trigger ~= "" then
+-								triggerStr = colorCodes.WARNING.." ("..skillData.trigger..")"..labelColor
++								triggerStr = colorCodes.WARNING.." ("..interface.label(skillData.trigger)..")"..labelColor
+ 							end
+ 							local skillCount = skillData.count or 1
+-							local lhsString = labelColor..skillData.name..triggerStr..":"
++							local skillName = interface.label(skillData.name)
++							local lhsString = labelColor..skillName..triggerStr..":"
+ 							if skillCount ~= 1 then
+-								lhsString = labelColor..s_format("%g", skillCount).."x "..skillData.name..triggerStr..":"
++								lhsString = labelColor..s_format("%g", skillCount).."x "..skillName..triggerStr..":"
+ 							end
+ 							t_insert(statBoxList, {
+ 								height = 16,
+@@ -2419,14 +2423,14 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+ 								t_insert(statBoxList, {
+ 									height = 14,
+ 									align = "CENTER_X", x = 140,
+-									"^8"..skillData.skillPart,
++									"^8"..interface.label(skillData.skillPart),
+ 								})
+ 							end
+ 							if skillData.source then
+ 								t_insert(statBoxList, {
+ 									height = 14,
+ 									align = "CENTER_X", x = 140,
+-									colorCodes.WARNING.."from " ..skillData.source,
++									colorCodes.WARNING.."来自" ..interface.label(skillData.source),
+ 								})
+ 							end
+ 						end
+@@ -2462,7 +2466,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+ 						local breakdownColour = labelColor ~= "^7" and hexToRGB(labelColor) or colourCodeMap[labelColor]
+ 						t_insert(statBoxList, {
+ 							height = 16,
+-							labelColor..statData.label..":",
++							labelColor..interface.label(statData.label)..":",
+ 							formattedStat,
+ 							breakdown = breakdown,
+ 							modNames = statData.modNames,
+@@ -2481,7 +2485,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+ 				end
+ 			elseif statData.label and statData.condFunc and statData.condFunc(actor.output) then
+ 				t_insert(statBoxList, {
+-					height = 16, labelColor..statData.label..":",
++					height = 16, labelColor..interface.label(statData.label)..":",
+ 					"^7"..actor.output[statData.labelStat].."%^x808080" .. " (" .. statData.val  .. ")",})
+ 			elseif not statBoxList[#statBoxList] or statBoxList[#statBoxList][1] then
+ 				t_insert(statBoxList, { height = 6 })
+@@ -2605,7 +2609,7 @@ function buildMode:CompareStatList(tooltip, statList, actor, baseOutput, compare
+ 
+ 				valStr = formatNumSep(valStr)
+ 
+-				local line = s_format("%s%s %s", color, valStr, statData.label)
++				local line = s_format("%s%s %s", color, valStr, interface.label(statData.label))
+ 				local pcPerPt = ""
+ 				if statData.compPercent and statVal1 ~= 0 and statVal2 ~= 0 then
+ 					local pc = statVal1 / statVal2 * 100 - 100
+@@ -2615,7 +2619,7 @@ function buildMode:CompareStatList(tooltip, statList, actor, baseOutput, compare
+ 					end
+ 				end
+ 				if nodeCount then
+-					line = line .. s_format(" ^8[%+"..statData.fmt.."%s per point]", diff * ((statData.pc or statData.mod) and 100 or 1) / nodeCount, pcPerPt)
++					line = line .. s_format(" ^8[%+"..statData.fmt.."%s／点]", diff * ((statData.pc or statData.mod) and 100 or 1) / nodeCount, pcPerPt)
+ 				end
+ 				tooltip:AddLine(14, line)
+ 				count = count + 1
+diff --git a/src/Modules/BuildListHelpers.lua b/src/Modules/BuildListHelpers.lua
+index b8e45114ebea6cc428478ecd4d8cfa90932afc9a..d2fdfde94f0716ae9d71847f41262be6d57b1fa5 100644
+--- a/src/Modules/BuildListHelpers.lua
++++ b/src/Modules/BuildListHelpers.lua
+@@ -50,22 +50,28 @@ local function ReadBuild(subPath, fileName, modified)
+ 	}
+ end
+ 
++local chineseNames = require("Plugins.Chinese.PlanningNames")
++local function matchesClass(entry, query)
++	return (entry.className and (entry.className:lower():find(query, 1, true)
++		or chineseNames.character(entry.className):find(query, 1, true)))
++		or (entry.ascendClassName and (entry.ascendClassName:lower():find(query, 1, true)
++		or chineseNames.ascendancy(entry.ascendClassName):find(query, 1, true)))
++end
++
+ local function MatchEntry(entry, terms)
+ 	for _, term in ipairs(terms) do
+ 		local termLower = term:lower()
+ 		local val = termLower:match("^class:(.*)$")
+ 		if val then
+ 			if val ~= "" then
+-				local match = (entry.className and entry.className:lower():find(val, 1, true)) or
+-				              (entry.ascendClassName and entry.ascendClassName:lower():find(val, 1, true)) or
++				local match = matchesClass(entry, val) or
+ 				              (entry.folderName and entry.folderName:lower():find(val, 1, true))
+ 				if not match then return false end
+ 			end
+ 		else
+ 			local match = (entry.buildName and entry.buildName:lower():find(termLower, 1, true)) or
+ 			              (entry.folderName and entry.folderName:lower():find(termLower, 1, true)) or
+-			              (entry.className and entry.className:lower():find(termLower, 1, true)) or
+-			              (entry.ascendClassName and entry.ascendClassName:lower():find(termLower, 1, true)) or
++			              matchesClass(entry, termLower) or
+ 			              (entry.subPath and entry.subPath:lower():find(termLower, 1, true))
+ 			if not match then return false end
+ 		end
+diff --git a/src/Modules/ConfigModBrowser.lua b/src/Modules/ConfigModBrowser.lua
+index 21607c0b30f1d47e6da4b7e31b3ec437f607fabd..125c5b66a0c2ff58a4da76617427104b6373fbd8 100644
+--- a/src/Modules/ConfigModBrowser.lua
++++ b/src/Modules/ConfigModBrowser.lua
+@@ -1,3 +1,4 @@
++local chineseTerms = require("Plugins.Chinese.Terms")
+ local M = {}
+ 
+ local t_insert = table.insert
+@@ -124,7 +125,7 @@ local function updateDisplayList(controls, displayList, modList)
+ 			t_insert(words, word)
+ 		end
+ 		for _, mod in ipairs(modList) do
+-			local rank = fuzzyScore(mod.text, searchStr, words)
++			local rank = fuzzyScore(mod.text, searchStr, words) or (chineseTerms.matches(searchStr, mod.text) and 1)
+ 			if rank then
+ 				local entry = copyTable(mod)
+ 				entry.rank = rank
+@@ -238,7 +239,7 @@ function M.OpenAddModPopup(configTab, blockData)
+ 	controls.listControl.font = "VAR"
+ 	controls.listControl.GetRowValue = function(self, column, index, value)
+ 		if value and value.text then
+-			return (value.text == NO_MATCH_TEXT) and value.text or (colorCodes.MAGIC .. value.text)
++			return (value.text == NO_MATCH_TEXT) and value.text or (colorCodes.MAGIC .. chineseTerms.stat(value.text))
+ 		else
+ 			return ""
+ 		end
+diff --git a/src/Modules/Main.lua b/src/Modules/Main.lua
+index 6b9091c8c8100016a8a0a558df61d297b8e7f27e..a5a9dc94101213f5980e8ff6b258e0758caf5132 100644
+--- a/src/Modules/Main.lua
++++ b/src/Modules/Main.lua
+@@ -16,6 +16,9 @@ local m_pi = math.pi
+ 
+ LoadModule("GameVersions")
+ LoadModule("Modules/Common")
++local wrapCjk = require("Plugins.Chinese.CjkText")
++local interface = require("Plugins.Chinese.Interface")
++local windowsInput = require("Plugins.Chinese.WindowsInput")
+ LoadModule("Modules/CalcFormat")
+ LoadModule("Modules/Data")
+ LoadModule("Modules/ModTools")
+@@ -110,7 +113,7 @@ function main:Init()
+ 	self.slotOnlyTooltips = true
+ 	self.migrateAugments = true
+ 	self.notSupportedModTooltips = true
+-	self.notSupportedTooltipText = " ^8(Not supported in PoB yet)"
++	self.notSupportedTooltipText = " ^8（PoB 暂不支持）"
+ 	--self.showPublicBuilds = true
+ 	self.showFlavourText = true
+ 	self.showAnimations = true
+@@ -368,11 +371,15 @@ function main:CanExit()
+ end
+ 
+ function main:Shutdown()
++	if windowsInput.shutdown then windowsInput.shutdown() end
+ 	self:CallMode("Shutdown")
+ 	self:SaveSettings()
+ end
+ 
+ function main:OnFrame()
++	if windowsInput.drain then
++		windowsInput.drain(function(text) self:OnChar(text) end)
++	end
+ 	self.screenW, self.screenH = GetVirtualScreenSize()
+ 
+ 	if self.screenH > self.screenW then
+@@ -451,8 +458,8 @@ function main:OnFrame()
+ 			SetDrawColor(0.1, 0.1, 0.1)
+ 			DrawImage(nil, 0, self.screenH - self.mainBarHeight + 4, 308, self.mainBarHeight - 4)
+ 			SetDrawColor(1, 1, 1)
+-			DrawString(4, self.screenH - self.mainBarHeight + 8, "LEFT", 20, "VAR", self.toastMessages[1]:gsub("\n.*",""))
+-			DrawString(4, self.screenH - self.mainBarHeight + 28, "LEFT", 16, "VAR", self.toastMessages[1]:gsub("^[^\n]*\n?",""))
++			DrawString(4, self.screenH - self.mainBarHeight + 8, "LEFT", 20, "VAR", interface.label(self.toastMessages[1]:gsub("\n.*","")))
++			DrawString(4, self.screenH - self.mainBarHeight + 28, "LEFT", 16, "VAR", interface.label(self.toastMessages[1]:gsub("^[^\n]*\n?","")))
+ 		end
+ 	end
+ 
+@@ -1909,6 +1916,7 @@ do
+ 	local wrapTable = { }
+ 	function main:WrapString(str, height, width)
+ 		wipeTable(wrapTable)
++		if wrapCjk(str, height, width, wrapTable) then return wrapTable end
+ 		local lineStart = 1
+ 		local lastSpace, lastBreak
+ 		while true do
