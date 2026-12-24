@@ -1,5 +1,5 @@
 diff --git a/src/Classes/BuildListControl.lua b/src/Classes/BuildListControl.lua
-index 7c3ec18b53ba1d5c0e50c7b80ed5cb425d928649..336556353087e53cf2f72b3da7e47eb2b6289f87 100644
+index 7c3ec18..3365563 100644
 --- a/src/Classes/BuildListControl.lua
 +++ b/src/Classes/BuildListControl.lua
 @@ -5,6 +5,7 @@
@@ -25,7 +25,7 @@ index 7c3ec18b53ba1d5c0e50c7b80ed5cb425d928649..336556353087e53cf2f72b3da7e47eb2
  		else
  			return ""
 diff --git a/src/Classes/BuildSetListControl.lua b/src/Classes/BuildSetListControl.lua
-index 5ae21ad0212a1b6fa3793fdce7b5343f0c1a4e77..9aa8fccfcd87936e1684489bf5e1b4a340e8cb82 100644
+index 5ae21ad..9aa8fcc 100644
 --- a/src/Classes/BuildSetListControl.lua
 +++ b/src/Classes/BuildSetListControl.lua
 @@ -5,6 +5,7 @@
@@ -54,7 +54,7 @@ index 5ae21ad0212a1b6fa3793fdce7b5343f0c1a4e77..9aa8fccfcd87936e1684489bf5e1b4a3
  end
  
 diff --git a/src/Classes/ButtonControl.lua b/src/Classes/ButtonControl.lua
-index e231280f5ec410a9c2889d10ae3d82c4ed57c7b1..5f1838aaa0ca770cb345dcff5e76cdab1aca86bf 100644
+index e231280..5f1838a 100644
 --- a/src/Classes/ButtonControl.lua
 +++ b/src/Classes/ButtonControl.lua
 @@ -5,6 +5,7 @@
@@ -75,7 +75,7 @@ index e231280f5ec410a9c2889d10ae3d82c4ed57c7b1..5f1838aaa0ca770cb345dcff5e76cdab
  		DrawImage(nil, x + width * 0.2, y + height * 0.45, width * 0.6, height * 0.1)
  		DrawImage(nil, x + width * 0.45, y + height * 0.2, width * 0.1, height * 0.6)
 diff --git a/src/Classes/CalcBreakdownControl.lua b/src/Classes/CalcBreakdownControl.lua
-index cfb1e8b5c1a8ac5255598500237b522818c2d357..d9589966c1f9a34c99147c2e53b2def4cb29dd1b 100644
+index 977fe8d..b7b81fb 100644
 --- a/src/Classes/CalcBreakdownControl.lua
 +++ b/src/Classes/CalcBreakdownControl.lua
 @@ -12,6 +12,8 @@ local m_sin = math.sin
@@ -85,9 +85,9 @@ index cfb1e8b5c1a8ac5255598500237b522818c2d357..d9589966c1f9a34c99147c2e53b2def4
 +local interface = require("Plugins.Chinese.Interface")
 +local typography = require("Plugins.Chinese.Typography")
  
+ local graph = require("Modules.BreakdownGraph")
  ---@class CalcBreakdownControl: Control, ControlHost
- local CalcBreakdownClass = newClass("CalcBreakdownControl", "Control", "ControlHost")
-@@ -593,7 +595,7 @@ function CalcBreakdownClass:DrawBreakdownTable(viewPort, x, y, section)
+@@ -599,7 +601,7 @@ function CalcBreakdownClass:DrawBreakdownTable(viewPort, x, y, section)
  	local cursorX, cursorY = GetCursorPos()
  	if section.label then
  		-- Draw table label if able
@@ -96,7 +96,7 @@ index cfb1e8b5c1a8ac5255598500237b522818c2d357..d9589966c1f9a34c99147c2e53b2def4
  		y = y + 16
  	end
  	local colX = x + 4
-@@ -607,7 +609,7 @@ function CalcBreakdownClass:DrawBreakdownTable(viewPort, x, y, section)
+@@ -613,7 +615,7 @@ function CalcBreakdownClass:DrawBreakdownTable(viewPort, x, y, section)
  				DrawImage(nil, colX - 2, y, 1, section.height - (section.label and 16 or 0) - (section.footer and 12 or 0))
  			end
  			SetDrawColor(1, 1, 1)
@@ -106,7 +106,7 @@ index cfb1e8b5c1a8ac5255598500237b522818c2d357..d9589966c1f9a34c99147c2e53b2def4
  		end
  	end
 diff --git a/src/Classes/CalcSectionControl.lua b/src/Classes/CalcSectionControl.lua
-index 06fe0f0dc677cef3782c7114e7b67416e5c9072e..06d5417041e989a749ac6081501e2c94276f16c3 100644
+index 28b69da..02ab56a 100644
 --- a/src/Classes/CalcSectionControl.lua
 +++ b/src/Classes/CalcSectionControl.lua
 @@ -6,6 +6,8 @@
@@ -118,7 +118,7 @@ index 06fe0f0dc677cef3782c7114e7b67416e5c9072e..06d5417041e989a749ac6081501e2c94
  
  ---@class CalcSectionControl: Control, ControlHost
  local CalcSectionClass = newClass("CalcSectionControl", "Control", "ControlHost")
-@@ -512,17 +514,17 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
+@@ -526,17 +528,17 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
  		-- Label
  		if not enabled then
  			local lx = isOverlay and drawX + 4 or drawX + 3
@@ -127,7 +127,7 @@ index 06fe0f0dc677cef3782c7114e7b67416e5c9072e..06d5417041e989a749ac6081501e2c94
  		else
  			local lx = isOverlay and drawX + 4 or drawX + 3
  			local textColor = "^7"
- 			if not isOverlay and self.calcsTab:SearchMatch(subSec.label) then
+ 			if not isOverlay and (self.calcsTab:SearchMatch(subSec.label) or subSec.collapsed and self:HasCollapsedSearchMatch(i)) then
  				textColor = colorCodes.HIGHLIGHT
  			end
 -			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", textColor..(subSec.label or "")..":")
@@ -139,7 +139,7 @@ index 06fe0f0dc677cef3782c7114e7b67416e5c9072e..06d5417041e989a749ac6081501e2c94
  			end
  		end
  
-@@ -562,10 +564,10 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
+@@ -576,10 +578,10 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
  							if self.calcsTab:SearchMatch(rowData.label) then
  								textColor = colorCodes.HIGHLIGHT
  							end
@@ -152,7 +152,7 @@ index 06fe0f0dc677cef3782c7114e7b67416e5c9072e..06d5417041e989a749ac6081501e2c94
  					end
  					for _, colData in ipairs(rowData) do
  						local cellX = isOverlay and (drawX + (colData.xOffset or 134)) or colData.x
-@@ -598,7 +600,7 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
+@@ -612,7 +614,7 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
  
  								local textSize = rowData.textSize or 14
  								SetViewport(cellX + 3, isOverlay and lineY + 2 or cellY, cellW - 4, 18)
@@ -162,7 +162,7 @@ index 06fe0f0dc677cef3782c7114e7b67416e5c9072e..06d5417041e989a749ac6081501e2c94
  							end
  						end
 diff --git a/src/Classes/CalcsTab.lua b/src/Classes/CalcsTab.lua
-index afd2c9d89f59fef12837e84234c1cf671c25853f..8e7ec4b56df9955f3bb8a25411c42d276b918492 100644
+index 4b3b34e..a612f3b 100644
 --- a/src/Classes/CalcsTab.lua
 +++ b/src/Classes/CalcsTab.lua
 @@ -8,6 +8,8 @@ local ipairs = ipairs
@@ -184,7 +184,7 @@ index afd2c9d89f59fef12837e84234c1cf671c25853f..8e7ec4b56df9955f3bb8a25411c42d27
  
  -- Build the calculation output tables
 diff --git a/src/Classes/CheckBoxControl.lua b/src/Classes/CheckBoxControl.lua
-index ba8451c875e348d0e0d6a9b3a51c85334824e63a..5ba2614f25871729b16976cde6e32fdfdb4589b7 100644
+index ba8451c..5ba2614 100644
 --- a/src/Classes/CheckBoxControl.lua
 +++ b/src/Classes/CheckBoxControl.lua
 @@ -5,19 +5,28 @@
@@ -256,7 +256,7 @@ index ba8451c875e348d0e0d6a9b3a51c85334824e63a..5ba2614f25871729b16976cde6e32fdf
  	end
  	if mOver and not noTooltip then
 diff --git a/src/Classes/ComparePowerReportListControl.lua b/src/Classes/ComparePowerReportListControl.lua
-index 59b94964fac013e42397b237b648502d368de4c4..7fa6c395f3099e971cfffd3da1e9450977a42152 100644
+index 59b9496..7fa6c39 100644
 --- a/src/Classes/ComparePowerReportListControl.lua
 +++ b/src/Classes/ComparePowerReportListControl.lua
 @@ -6,6 +6,9 @@
@@ -297,7 +297,7 @@ index 59b94964fac013e42397b237b648502d368de4c4..7fa6c395f3099e971cfffd3da1e94509
  		return entry.combinedImpactStr or entry.impactStr or "0"
  	elseif column == 4 then
 diff --git a/src/Classes/CompareTab.lua b/src/Classes/CompareTab.lua
-index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b012f4027 100644
+index fbb80b6..9263443 100644
 --- a/src/Classes/CompareTab.lua
 +++ b/src/Classes/CompareTab.lua
 @@ -8,6 +8,9 @@ local t_remove = table.remove
@@ -331,7 +331,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  		SetViewport()
  	else
  		-- Position items expanded mode checkbox and item set dropdowns (inside content area, top-left)
-@@ -2190,7 +2193,7 @@ function CompareTabClass:LayoutConfigView(contentVP, compareEntry)
+@@ -2188,7 +2191,7 @@ function CompareTabClass:LayoutConfigView(contentVP, compareEntry)
  	local hasSearch = searchStr and searchStr:match("%S")
  	local function searchMatch(varData)
  		if not hasSearch then return true end
@@ -340,7 +340,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  		return not err and match
  	end
  
-@@ -3111,7 +3114,7 @@ function CompareTabClass:ComparePowerBuilder(compareEntry, powerStat, categories
+@@ -3109,7 +3112,7 @@ function CompareTabClass:ComparePowerBuilder(compareEntry, powerStat, categories
  						-- Only include configs with non-zero impact
  						if not impactIsZero then
  							-- Build display name with value change description
@@ -349,7 +349,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  							displayName = displayName:gsub(":$", "")
  
  							local pDisplay = stripColors(self:FormatConfigValue(varData, pVal))
-@@ -3222,11 +3225,11 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
+@@ -3220,11 +3223,11 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
  
  	SetViewport(vp.x, vp.y, vp.width, headerReserve)
  	SetDrawColor(1, 1, 1)
@@ -363,7 +363,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  	SetDrawColor(0.5, 0.5, 0.5)
  	DrawImage(nil, 4, headerHeight + 8, vp.width - 8, 2)
  
-@@ -3252,7 +3255,7 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
+@@ -3250,7 +3253,7 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
  
  	-- Header
  	SetDrawColor(1, 1, 1)
@@ -372,7 +372,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  	drawY = drawY + 24
  
  	-- Run the coroutine driver (advances calculation each frame)
-@@ -3268,7 +3271,7 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
+@@ -3266,7 +3269,7 @@ function CompareTabClass:DrawSummary(vp, compareEntry)
  	self.controls.comparePowerStatSelect.y = controlY
  
  	-- Label for dropdown
@@ -381,7 +381,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  
  	-- Category checkboxes (positioned to the right of dropdown)
  	local checkX = ctrlBaseX + 280
-@@ -3394,7 +3397,7 @@ function CompareTabClass:DrawStatList(drawY, displayStats, primaryOutput, compar
+@@ -3392,7 +3395,7 @@ function CompareTabClass:DrawStatList(drawY, displayStats, primaryOutput, compar
  
  				-- Draw stat row
  				local labelColor = statData.color or "^7"
@@ -390,7 +390,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  				DrawString(col2R, drawY, "RIGHT_X", lineHeight, "VAR", "^7" .. primaryStr)
  				DrawString(col3R, drawY, "RIGHT_X", lineHeight, "VAR", colorCodes.SPLITPERSONALITY .. compareStr)
  				if diffStr ~= "" then
-@@ -3409,7 +3412,7 @@ function CompareTabClass:DrawStatList(drawY, displayStats, primaryOutput, compar
+@@ -3407,7 +3410,7 @@ function CompareTabClass:DrawStatList(drawY, displayStats, primaryOutput, compar
  				local valStr = statData.val or ""
  				local primaryShown = statData.condFunc(primaryOutput)
  				local compareShown = statData.condFunc(compareOutput)
@@ -399,7 +399,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  				DrawString(col2R, drawY, "RIGHT_X", lineHeight, "VAR", "^7" .. (primaryShown and valStr or "-"))
  				DrawString(col3R, drawY, "RIGHT_X", lineHeight, "VAR", colorCodes.WARNING .. (compareShown and valStr or "-"))
  				drawY = drawY + lineHeight + 1
-@@ -3520,13 +3523,13 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+@@ -3518,13 +3521,13 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
  	local drawY = startY
  
  	if not item then
@@ -415,7 +415,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  	drawY = drawY + 18
  
  	-- Base type label
-@@ -3536,24 +3539,24 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+@@ -3534,24 +3537,24 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
  			local weaponData = item.weaponData and item.weaponData[1]
  			if weaponData then
  				if weaponData.PhysicalDPS then
@@ -446,7 +446,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  				drawY = drawY + lineHeight
  			end
  		elseif base.armour then
-@@ -3565,23 +3568,23 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+@@ -3563,23 +3566,23 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
  				local energyShield = item:GetArmourDataValue("EnergyShield", level)
  				local ward = item:GetArmourDataValue("Ward", level)
  				if armour > 0 then
@@ -475,7 +475,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  					drawY = drawY + lineHeight
  				end
  			end
-@@ -3589,26 +3592,26 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+@@ -3587,26 +3590,26 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
  			local flaskData = item.flaskData
  			if flaskData then
  				if flaskData.lifeTotal then
@@ -507,7 +507,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  						drawY = drawY + lineHeight
  					end
  				end
-@@ -3617,7 +3620,7 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+@@ -3615,7 +3618,7 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
  
  		-- Quality (if not shown in type-specific section)
  		if item.quality and item.quality > 0 and not base.weapon and not base.armour and not base.flask then
@@ -516,7 +516,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  			drawY = drawY + lineHeight
  		end
  	end
-@@ -3632,7 +3635,7 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
+@@ -3630,7 +3633,7 @@ function CompareTabClass:DrawItemExpanded(item, x, startY, colWidth, otherModMap
  		local drewAny = false
  		for _, modLine in ipairs(modListData) do
  			if item:CheckModLineVariant(modLine) then
@@ -525,7 +525,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  				if formatted then
  					if otherModMap then
  						local template = tradeHelpers.modLineTemplate(modLine.line)
-@@ -3747,7 +3750,7 @@ function CompareTabClass:DrawItems(vp, compareEntry, inputEvents)
+@@ -3750,7 +3753,7 @@ function CompareTabClass:DrawItems(vp, compareEntry, inputEvents)
  
  	local maxDiffW = 0
  	for _, diffLabel in ipairs({
@@ -534,7 +534,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  		colorCodes.POSITIVE .. "(match)",
  		colorCodes.NEGATIVE .. "(missing)",
  		colorCodes.TIP .. "(extra)",
-@@ -3833,12 +3836,13 @@ function CompareTabClass:DrawItems(vp, compareEntry, inputEvents)
+@@ -3836,12 +3839,13 @@ function CompareTabClass:DrawItems(vp, compareEntry, inputEvents)
  	-- Helper: draw a single slot entry (expanded or compact mode).
  	-- Closes over drawY, colWidth, cursorX/Y, vp, self, compareEntry, hoverItem/hoverX/Y/W/H/hoverItemsTab.
  	local function drawSlotEntry(label, pItem, cItem, copySlotName, equipSlotName, labelW, pWarn, cWarn, slotMissing)
@@ -549,7 +549,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  
  			if cItem then
  				local b1Hover, b2Hover, b3Hover, b2X, b2Y, b2W, b2H = tradeHelpers.drawCopyButtons(cursorX, cursorY, scrollOffsetX + contentWidth - 214, drawY + 21, slotMissing, LAYOUT.itemsCopyBtnW, LAYOUT.itemsCopyBtnH, LAYOUT.itemsBuyBtnW, LAYOUT.itemsEquipBtnW)
-@@ -4254,7 +4258,7 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
+@@ -4258,7 +4262,7 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
  		local y = startY
  		for _, entry in ipairs(displayList) do
  			if entry.status == "missing" then
@@ -558,7 +558,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  			elseif entry.gem then
  				if highlightSet[entry.gem] then
  					SetDrawColor(0.33, 1, 0.33, 0.25)
-@@ -4266,7 +4270,7 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
+@@ -4270,7 +4274,7 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
  				if entry.status == "additional" then
  					prefix = colorCodes.POSITIVE .. "+ "
  				end
@@ -567,7 +567,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  			end
  			y = y + gemLineHeight
  		end
-@@ -4275,9 +4279,9 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
+@@ -4279,9 +4283,9 @@ function CompareTabClass:DrawSkills(vp, compareEntry)
  
  	-- Build display lists once and measure widest primary-side content
  	local function getGroupLabel(group, idx)
@@ -579,7 +579,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  		end
  		return groupLabel
  	end
-@@ -4469,7 +4473,7 @@ function CompareTabClass:DrawCalcsSkillHeader(vp, compareEntry, headerHeight, pr
+@@ -4473,7 +4477,7 @@ function CompareTabClass:DrawCalcsSkillHeader(vp, compareEntry, headerHeight, pr
  		if control.shown == false or (type(control.shown) == "function" and not control:IsShown()) then
  			return false
  		end
@@ -588,7 +588,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  		return true
  	end
  
-@@ -4779,7 +4783,7 @@ function CompareTabClass:DrawCalcs(vp, compareEntry, inputEvents)
+@@ -4783,7 +4787,7 @@ function CompareTabClass:DrawCalcs(vp, compareEntry, inputEvents)
  				SetDrawColor(sec.colour)
  				DrawImage(nil, x + 2, lineY, cardWidth - 4, 2)
  				-- Header text
@@ -597,7 +597,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  				-- Show extra info (e.g. "4521/5000 | 3800/4200")
  				if subSec.data and subSec.data.extra then
  					local extraTextW = DrawStringWidth(16, "VAR BOLD", subSec.label .. ":")
-@@ -4836,7 +4840,7 @@ function CompareTabClass:DrawCalcs(vp, compareEntry, inputEvents)
+@@ -4840,7 +4844,7 @@ function CompareTabClass:DrawCalcs(vp, compareEntry, inputEvents)
  						DrawImage(nil, x + 2, lineY, labelWidth - 2, 18)
  					end
  					local textColor = rowData.color or "^7"
@@ -606,7 +606,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  
  					-- Primary value column
  					if not rowHighlighted then
-@@ -4965,9 +4969,9 @@ function CompareTabClass:DrawConfig(vp, compareEntry, headerOnly)
+@@ -4969,9 +4973,9 @@ function CompareTabClass:DrawConfig(vp, compareEntry, headerOnly)
  			SetDrawLayer(nil, 0)
  
  			-- Draw section label badge
@@ -618,7 +618,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  			end
  			local labelWidth = DrawStringWidth(14, "VAR", labelText)
  			SetDrawColor(0.66, 0.66, 0.66)
-@@ -4990,10 +4994,9 @@ function CompareTabClass:DrawConfig(vp, compareEntry, headerOnly)
+@@ -4994,10 +4998,9 @@ function CompareTabClass:DrawConfig(vp, compareEntry, headerOnly)
  						SetDrawLayer(nil, 0)
  					end
  					-- Label (reduce font size for long labels, matching ConfigTab behavior)
@@ -632,7 +632,7 @@ index 19fb1ea5b53f1861005889832188a3825fdcc8bd..578903dd79f54509c08ca42302f5418b
  					-- Controls are drawn by ControlHost (positioned in LayoutConfigView)
  				end
 diff --git a/src/Classes/ConfigTab.lua b/src/Classes/ConfigTab.lua
-index 7f7c9a15a0f2d03dc7351a6953d29a475e19b46b..6d82e120cb53723443bf5fba5ac6a95538f57e57 100644
+index e6513c9..fd71f6c 100644
 --- a/src/Classes/ConfigTab.lua
 +++ b/src/Classes/ConfigTab.lua
 @@ -12,6 +12,12 @@ local s_upper = string.upper
@@ -747,7 +747,7 @@ index 7f7c9a15a0f2d03dc7351a6953d29a475e19b46b..6d82e120cb53723443bf5fba5ac6a955
  			end
  			if varData.var then
  				self.configSets[self.activeConfigSetId].input[varData.var] = varData.defaultState
-@@ -1132,9 +1156,9 @@ function ConfigTabClass:Draw(viewPort, inputEvents)
+@@ -1136,9 +1160,9 @@ function ConfigTabClass:Draw(viewPort, inputEvents)
  			if varControl:IsShown() then
  				doShow = true
  				local width, height = varControl:GetSize()
@@ -761,7 +761,7 @@ index 7f7c9a15a0f2d03dc7351a6953d29a475e19b46b..6d82e120cb53723443bf5fba5ac6a955
  		end
  		section.collapsed = collapsed
 diff --git a/src/Classes/DropDownControl.lua b/src/Classes/DropDownControl.lua
-index 1f4d53dc802d0f60f28aed112b9e831182019e75..11d34ee2926d6a115efe5dd9b2f3aaddde18623f 100644
+index 362b571..d164159 100644
 --- a/src/Classes/DropDownControl.lua
 +++ b/src/Classes/DropDownControl.lua
 @@ -7,6 +7,8 @@ local ipairs = ipairs
@@ -773,7 +773,7 @@ index 1f4d53dc802d0f60f28aed112b9e831182019e75..11d34ee2926d6a115efe5dd9b2f3aadd
  
  local function drawStrikethrough(label, y, lineHeight)
  	local strWidth = DrawStringWidth(lineHeight, "VAR", label or "")
-@@ -330,6 +332,7 @@ function DropDownClass:Draw(viewPort, noTooltip)
+@@ -334,6 +336,7 @@ function DropDownClass:Draw(viewPort, noTooltip)
  		end
  	end
  	SetViewport(x + 2, y + 2, width - height, lineHeight)
@@ -781,7 +781,7 @@ index 1f4d53dc802d0f60f28aed112b9e831182019e75..11d34ee2926d6a115efe5dd9b2f3aadd
  	DrawString(0, 0, "LEFT", lineHeight, "VAR", selLabel or "")
  	if selStrikethrough then
  		drawStrikethrough(selLabel, 0, lineHeight)
-@@ -394,9 +397,12 @@ function DropDownClass:Draw(viewPort, noTooltip)
+@@ -399,9 +402,12 @@ function DropDownClass:Draw(viewPort, noTooltip)
  				else 
  					label = listVal
  				end
@@ -796,16 +796,16 @@ index 1f4d53dc802d0f60f28aed112b9e831182019e75..11d34ee2926d6a115efe5dd9b2f3aadd
  					if index == self.hoverSel or index == self.selIndex then
  						SetDrawColor(1, 1, 1)
  					else
-@@ -408,7 +414,7 @@ function DropDownClass:Draw(viewPort, noTooltip)
+@@ -413,7 +419,7 @@ function DropDownClass:Draw(viewPort, noTooltip)
  					dx = DrawStringWidth(lineHeight, "VAR", detail)
- 					DrawString(width - dx - 4 - 22, y, "LEFT", lineHeight, "VAR", detail)
+ 					DrawString(listWidth - dx - 2, y, "LEFT", lineHeight, "VAR", detail)
  				end
 -				self:DrawSearchHighlights(label, searchInfo, 0, y, width - 4, lineHeight)
 +				if displayLabel == label then self:DrawSearchHighlights(label, searchInfo, 0, y, width - 4, lineHeight) end
  			end
  		end
  		SetDrawColor(1, 1, 1)
-@@ -552,7 +558,7 @@ function DropDownClass:CheckDroppedWidth(enable)
+@@ -557,7 +563,7 @@ function DropDownClass:CheckDroppedWidth(enable)
  				line = line.label or ""
  			end
  			  -- +10 to stop clipping
@@ -814,7 +814,7 @@ index 1f4d53dc802d0f60f28aed112b9e831182019e75..11d34ee2926d6a115efe5dd9b2f3aadd
  		end
  		  -- no greater than self.maxDroppedWidth
  		self.droppedWidth = m_min(dWidth + scrollWidth, self.maxDroppedWidth)
-@@ -563,7 +569,7 @@ function DropDownClass:CheckDroppedWidth(enable)
+@@ -568,7 +574,7 @@ function DropDownClass:CheckDroppedWidth(enable)
  			end
  			-- add 20 to account for the 'down arrow' in the box
  			local boxWidth
@@ -824,7 +824,7 @@ index 1f4d53dc802d0f60f28aed112b9e831182019e75..11d34ee2926d6a115efe5dd9b2f3aadd
  		end
  		
 diff --git a/src/Classes/EditControl.lua b/src/Classes/EditControl.lua
-index f4494124c59755da70c8e0ef133a162c5156704d..b43e63867a079237b244803e87184d32da464f29 100644
+index f449412..b43e638 100644
 --- a/src/Classes/EditControl.lua
 +++ b/src/Classes/EditControl.lua
 @@ -8,6 +8,8 @@ local m_min = math.min
@@ -879,7 +879,7 @@ index f4494124c59755da70c8e0ef133a162c5156704d..b43e63867a079237b244803e87184d32
  				self:ReplaceSel(text)
  			else
 diff --git a/src/Classes/GemSelectControl.lua b/src/Classes/GemSelectControl.lua
-index 11d65c3076799c357b99cc89f55ecc779305108a..fb2185ecdd32e15f71a989c86b1557afe27d2f70 100644
+index 11d65c3..469aef6 100644
 --- a/src/Classes/GemSelectControl.lua
 +++ b/src/Classes/GemSelectControl.lua
 @@ -12,6 +12,8 @@ local m_max = math.max
@@ -946,7 +946,7 @@ index 11d65c3076799c357b99cc89f55ecc779305108a..fb2185ecdd32e15f71a989c86b1557af
  			if gemData then
  				if gemData.grantedEffect.support and self.sortCache.canSupport[gemId] and self.sortCache.dpsColor[gemId] ~= "" then
 diff --git a/src/Classes/GemTooltip.lua b/src/Classes/GemTooltip.lua
-index 0c364c466061aa2defadefcb9a4a9e9d8117869d..578bde8749642b45e689c018872c3a0639b29cd7 100644
+index 0c364c4..578bde8 100644
 --- a/src/Classes/GemTooltip.lua
 +++ b/src/Classes/GemTooltip.lua
 @@ -5,6 +5,8 @@
@@ -990,7 +990,7 @@ index 0c364c466061aa2defadefcb9a4a9e9d8117869d..578bde8749642b45e689c018872c3a06
  	tooltip:AddLine(fontSizeBig, colorCodes.GEMINFO .. iconTagIndent .. gemInstance.gemData.gemType, "FONTIN SC")
  	tooltip:AddSeparator(8)
 diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
-index 580075ece67e58a4a781f049281974b04b4922f5..a6d05fcd63dae9cd2b1b3814bf52defdbc876bbb 100644
+index 20ff7d6..8acdfe5 100644
 --- a/src/Classes/Item.lua
 +++ b/src/Classes/Item.lua
 @@ -3,6 +3,7 @@
@@ -1012,7 +1012,7 @@ index 580075ece67e58a4a781f049281974b04b4922f5..a6d05fcd63dae9cd2b1b3814bf52defd
  	end
  	return self
  end
-@@ -511,6 +514,10 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
+@@ -523,6 +526,10 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
  	self.charmLimit = nil
  	self.spiritValue = nil
  	self.runicItem = nil
@@ -1023,7 +1023,7 @@ index 580075ece67e58a4a781f049281974b04b4922f5..a6d05fcd63dae9cd2b1b3814bf52defd
  	self.quality = nil
  	self.canBeAnointed = nil
  	self.fractured = nil
-@@ -727,6 +734,14 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
+@@ -743,6 +750,14 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
  			self.corruptible = false
  		elseif line == "Mirrored" then
  			self.mirrored = true
@@ -1038,7 +1038,7 @@ index 580075ece67e58a4a781f049281974b04b4922f5..a6d05fcd63dae9cd2b1b3814bf52defd
  		elseif line == "Corrupted" then
  			self.corrupted = true
  		elseif line == "Twice Corrupted" then
-@@ -2279,6 +2294,18 @@ function ItemClass:BuildRaw()
+@@ -2334,6 +2349,18 @@ function ItemClass:BuildRaw()
  	if self.mirrored then
  		t_insert(rawLines, "Mirrored")
  	end
@@ -1058,7 +1058,7 @@ index 580075ece67e58a4a781f049281974b04b4922f5..a6d05fcd63dae9cd2b1b3814bf52defd
  		t_insert(rawLines, "Sanctified")
  	end
 diff --git a/src/Classes/ItemDBControl.lua b/src/Classes/ItemDBControl.lua
-index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6cad2f9ab7 100644
+index ea407de..4c0e399 100644
 --- a/src/Classes/ItemDBControl.lua
 +++ b/src/Classes/ItemDBControl.lua
 @@ -3,6 +3,7 @@
@@ -1069,7 +1069,7 @@ index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6c
  local pairs = pairs
  local ipairs = ipairs
  local t_insert = table.insert
-@@ -156,13 +157,14 @@ function ItemDBClass:DoesItemMatchFilters(item)
+@@ -155,13 +156,14 @@ function ItemDBClass:DoesItemMatchFilters(item)
  		local mode = self.controls.searchMode.selIndex
  		if mode == 1 or mode == 2 then
  			local err, match = PCall(string.matchOrPattern, item.name:lower(), searchStr)
@@ -1085,7 +1085,7 @@ index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6c
  				if not err and match then
  					found = true
  					break
-@@ -170,6 +172,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
+@@ -169,6 +171,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
  			end
  			for _, line in pairs(item.runeModLines) do
  				local err, match = PCall(string.matchOrPattern, line.line:lower(), searchStr)
@@ -1093,7 +1093,7 @@ index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6c
  				if not err and match then
  					found = true
  					break
-@@ -177,6 +180,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
+@@ -176,6 +179,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
  			end
  			for _, line in pairs(item.implicitModLines) do
  				local err, match = PCall(string.matchOrPattern, line.line:lower(), searchStr)
@@ -1101,7 +1101,7 @@ index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6c
  				if not err and match then
  					found = true
  					break
-@@ -184,6 +188,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
+@@ -183,6 +187,7 @@ function ItemDBClass:DoesItemMatchFilters(item)
  			end
  			for _, line in pairs(item.explicitModLines) do
  				local err, match = PCall(string.matchOrPattern, line.line:lower(), searchStr)
@@ -1109,7 +1109,7 @@ index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6c
  				if not err and match then
  					found = true
  					break
-@@ -326,7 +331,9 @@ end
+@@ -325,7 +330,9 @@ end
  
  function ItemDBClass:GetRowValue(column, index, item)
  	if item and column == 1 then
@@ -1120,7 +1120,7 @@ index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6c
  	end
  end
  
-@@ -392,4 +399,4 @@ function ItemDBClass:OnHoverKeyUp(key)
+@@ -395,4 +402,4 @@ function ItemDBClass:OnHoverKeyUp(key)
  			itemLib.wiki.openItem(item)
  		end
  	end
@@ -1128,7 +1128,7 @@ index 4d485d137b8a838ccf12a6f5ecc3f37dd9fba8fc..18d15f5518413574704d6b6bbd6f1c6c
 \ No newline at end of file
 +end
 diff --git a/src/Classes/ItemListControl.lua b/src/Classes/ItemListControl.lua
-index 1530d0cfa82df7adc94d589fcadba90020858d25..c63fe8028fdd0ecf08809c33f96bbfabdde61e23 100644
+index d9d9107..70644b8 100644
 --- a/src/Classes/ItemListControl.lua
 +++ b/src/Classes/ItemListControl.lua
 @@ -6,6 +6,7 @@
@@ -1146,9 +1146,9 @@ index 1530d0cfa82df7adc94d589fcadba90020858d25..c63fe8028fdd0ecf08809c33f96bbfab
 -	self.defaultText = "^x7F7F7FThis is the list of items that have been added to this build.\nYou can add items to this list by dragging them from\none of the other lists, or by clicking 'Add to build' when\nviewing an item."
 +	self.defaultText = "^x7F7F7F这里列出当前构筑的装备。\n可从其他列表拖入装备，也可在查看装备时点击「加入构筑」。"
  	self.dragTargetList = { }
+ 	self.reserveIconSpace = true
  	self.controls.loadoutFilter = new("DropDownControl"):DropDownControl({ "BOTTOMLEFT", self, "TOPLEFT" }, { 0, -2, 110, 18 }, nil, function()
- 		self:UpdateList()
-@@ -252,14 +253,14 @@ function ItemListClass:GetRowValue(column, index, itemId)
+@@ -253,14 +254,14 @@ function ItemListClass:GetRowValue(column, index, itemId)
  		if used == "" then
  			local slot, itemSet = self.itemsTab:GetEquippedSlotForItem(item)
  			if not slot then
@@ -1168,7 +1168,7 @@ index 1530d0cfa82df7adc94d589fcadba90020858d25..c63fe8028fdd0ecf08809c33f96bbfab
  end
  
 diff --git a/src/Classes/ItemSlotControl.lua b/src/Classes/ItemSlotControl.lua
-index 2185d03a761493285d4daac50634cfd528e20c89..15bb1a29b80a926df750895df189d8cc50589ade 100644
+index f9b8b93..5a531df 100644
 --- a/src/Classes/ItemSlotControl.lua
 +++ b/src/Classes/ItemSlotControl.lua
 @@ -6,6 +6,8 @@
@@ -1180,16 +1180,16 @@ index 2185d03a761493285d4daac50634cfd528e20c89..15bb1a29b80a926df750895df189d8cc
  
  local itemSlotHelper = LoadModule("Modules/ItemSlotHelper")
  local BuildExportPoE2 = LoadModule("Modules/BuildExportPoE2")
-@@ -123,7 +125,7 @@ function ItemSlotClass:Populate()
+@@ -124,7 +126,7 @@ function ItemSlotClass:Populate()
  	for _, item in pairs(self.itemsTab.items) do
  		if self.itemsTab:IsItemValidForSlot(item, self.slotName) then
  			t_insert(self.items, item.id)
--			t_insert(self.list, colorCodes[item.rarity]..item.name)
-+			t_insert(self.list, colorCodes[item.rarity]..chineseTerms.itemName(item))
+-			t_insert(self.list, { label = colorCodes[item.rarity]..item.name })
++			t_insert(self.list, { label = colorCodes[item.rarity]..chineseTerms.itemName(item) })
  			if item.id == self.selItemId then
  				self.selIndex = #self.list
  			end
-@@ -168,7 +170,7 @@ end
+@@ -183,7 +185,7 @@ end
  function ItemSlotClass:Draw(viewPort)
  	local x, y = self:GetPos()
  	local width, height = self:GetSize()
@@ -1198,7 +1198,7 @@ index 2185d03a761493285d4daac50634cfd528e20c89..15bb1a29b80a926df750895df189d8cc
  	self.DropDownControl:Draw(viewPort)
  	self:DrawControls(viewPort)
  	if not main.popups[1] and self.nodeId and (self.dropped or (self:IsMouseOver() and (self.otherDragSource or not self.itemsTab.selControl))) then
-@@ -214,4 +216,4 @@ function ItemSlotClass:OnHoverKeyUp(key)
+@@ -233,4 +235,4 @@ function ItemSlotClass:OnHoverKeyUp(key)
  			end
  		end
  	end
@@ -1206,7 +1206,7 @@ index 2185d03a761493285d4daac50634cfd528e20c89..15bb1a29b80a926df750895df189d8cc
 \ No newline at end of file
 +end
 diff --git a/src/Classes/ItemsTab.lua b/src/Classes/ItemsTab.lua
-index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c2616f15f 100644
+index 258ef1c..f5afc0a 100644
 --- a/src/Classes/ItemsTab.lua
 +++ b/src/Classes/ItemsTab.lua
 @@ -3,6 +3,10 @@
@@ -1220,7 +1220,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  local pairs = pairs
  local ipairs = ipairs
  local next = next
-@@ -63,7 +67,7 @@ for _, entry in pairs(data.flavourText) do
+@@ -90,7 +94,7 @@ for _, entry in pairs(data.flavourText) do
      if entry.name and entry.id and entry.text then
          flavourLookup[entry.name] = flavourLookup[entry.name] or {}
          flavourLookup[entry.name][entry.id] = {
@@ -1229,7 +1229,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
              origin = entry.origin
          }
      end
-@@ -282,7 +286,7 @@ function ItemsTabClass:ItemsTab(build)
+@@ -322,7 +326,7 @@ function ItemsTabClass:ItemsTab(build)
  		local outputCacheRevision
  		runeSlot.tooltipFunc = function(tooltip, mode, index, rune)
  			if tooltip:CheckForUpdate(rune, self.build.outputRevision) and rune.name ~= "None" then
@@ -1238,7 +1238,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  				if rune.limit then
  					tooltip:AddLine(14, "^7" .. s_format("Limited to: %d", rune.limit))
  				end
-@@ -291,7 +295,7 @@ function ItemsTabClass:ItemsTab(build)
+@@ -331,7 +335,7 @@ function ItemsTabClass:ItemsTab(build)
  				end
  				for _, line in ipairs(rune.lines) do
  					if not line:match("^Bonded:") then
@@ -1247,7 +1247,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  					end
  				end
  				if rune ~= runeSlot:GetSelValue() then
-@@ -427,18 +431,13 @@ function ItemsTabClass:ItemsTab(build)
+@@ -467,18 +471,13 @@ function ItemsTabClass:ItemsTab(build)
  		self:EditDisplayItemText()
  	end)
  	self.controls.displayItemTip = new("LabelControl"):LabelControl({ "TOPLEFT", self.controls.craftDisplayItem, "BOTTOMLEFT" }, { 0, 8, 100, 16 },
@@ -1273,7 +1273,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  	self.controls.sharedItemList = new("SharedItemListControl"):SharedItemListControl({ "TOPLEFT", self.controls.craftDisplayItem, "BOTTOMLEFT" }, { 0, 232, 340, 308 }, self, true)
  
  	-- Display item
-@@ -1488,7 +1487,7 @@ function ItemsTabClass:Draw(viewPort, inputEvents)
+@@ -1590,7 +1589,7 @@ function ItemsTabClass:Draw(viewPort, inputEvents)
  	for _, event in ipairs(inputEvents) do
  		if event.type == "KeyDown" then
  			if event.key == "v" and IsKeyDown("CTRL") then
@@ -1282,7 +1282,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  				if newItem then
  					self:CreateDisplayItemFromRaw(newItem, true)
  				end
-@@ -2283,7 +2282,7 @@ for name, runeMods in pairs(data.itemMods.Runes) do
+@@ -2395,7 +2394,7 @@ for name, runeMods in pairs(data.itemMods.Runes) do
  			end
  		end
  		local order = (runeMod.statOrder and runeMod.statOrder[1]) or (runeMod.bonded and runeMod.bonded.statOrder and runeMod.bonded.statOrder[1]) or 0
@@ -1291,7 +1291,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  	end
  end
  table.sort(runeModLines, function(a, b)
-@@ -2438,10 +2437,10 @@ function ItemsTabClass:UpdateAffixControl(control, item, affixType, outputTable,
+@@ -2568,10 +2567,10 @@ function ItemsTabClass:UpdateAffixControl(control, item, affixType, outputTable,
  			if selAffix == modId then
  				control.selIndex = i + 1
  			end
@@ -1304,7 +1304,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  			end
  			-- shorten time-lost jewel affix labels to fit the dropdown
  			if label and item.baseName:find("Time%-Lost") ~= nil then
-@@ -2459,7 +2458,7 @@ function ItemsTabClass:UpdateAffixControl(control, item, affixType, outputTable,
+@@ -2589,7 +2588,7 @@ function ItemsTabClass:UpdateAffixControl(control, item, affixType, outputTable,
  		for _, modId in ipairs(affixList) do
  			local mod = item.affixes[modId]
  			if not lastSeries or not tableDeepEquals(lastSeries.statOrder, mod.statOrder) then
@@ -1313,7 +1313,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  				lastSeries = {
  					label = modString,
  					modList = { },
-@@ -3450,10 +3449,10 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
+@@ -3640,10 +3639,10 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
  	local function buildMods(sourceId)
  		wipeTable(modList)
  		if sourceId == "PREFIX" or sourceId == "SUFFIX" then -- might be implied.
@@ -1326,7 +1326,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  						mod = mod,
  						type = "custom",
  					})
-@@ -3534,10 +3533,10 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
+@@ -3724,10 +3723,10 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
  			local baseType, specificType = self.displayItem:GetSocketedAugmentTypes()
  			local tags = data.runeInfluences[specificType] or data.runeInfluences[baseType] or {}
  			for _, tag in ipairs(tags) do
@@ -1339,7 +1339,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  							mod = mod,
  							type = "custom",
  						})
-@@ -3553,19 +3552,19 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
+@@ -3743,19 +3742,19 @@ function ItemsTabClass:AddCustomModifierToDisplayItem()
  					end
  				end
  			end
@@ -1363,7 +1363,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  						mod = mod,
  						type = "desecrated",
  						desecratedSpecific = true,
-@@ -3681,7 +3680,7 @@ function ItemsTabClass:AddItemSetTooltip(tooltip, itemSet)
+@@ -3894,7 +3893,7 @@ function ItemsTabClass:AddItemSetTooltip(tooltip, itemSet)
  		if not slot.nodeId then
  			local item = self.items[itemSet[slot.slotName].selItemId]
  			if item then
@@ -1372,7 +1372,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  			end
  		end
  	end
-@@ -3739,10 +3738,10 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -3952,10 +3951,10 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  	end
  	-- Item name
  	if item.title then
@@ -1386,7 +1386,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  	end
  	tooltip.runicItem = item.runicItem
  	tooltip:AddSeparator(10)
-@@ -3834,7 +3833,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4047,7 +4046,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  					if flavour.origin then
  						itemOrigin = flavour.origin
  					end
@@ -1395,7 +1395,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  				end
  			end
  		end
-@@ -3843,7 +3842,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4056,7 +4055,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  	-- Combine base type with origin if available
  	local typeStr = base.weapon and self.build.data.weaponTypeInfo[base.type].label or base.type
  	if itemOrigin then
@@ -1404,7 +1404,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  		if itemOrigin == "Vaal" then
  			item.mutated = true
  		end
-@@ -3924,55 +3923,55 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4141,55 +4140,55 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  		local flaskData = item.flaskData
  		if flaskData.lifeTotal then
  			if flaskData.lifeGradual ~= 0 then
@@ -1471,7 +1471,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  			end
  		end
  	elseif item.type == "Jewel" then
-@@ -4096,7 +4095,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4313,7 +4312,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  						formattedModLine = itemLib.formatModLine(modLine, dbMode)
  					end
  					for _ = 1, variantCount do
@@ -1479,8 +1479,8 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
 +						tooltip:AddLine(fontSizeBig, chineseTerms.coloredStat(formattedModLine), "FONTIN SC", bg, modLine)
  					end
  
- 					-- Show mods from granted passives
-@@ -4105,12 +4104,12 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 					if modLine.modList[1] and modLine.modList[1].name == "WildwoodEmpowermentsFromCharms" then
+@@ -4354,12 +4353,12 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  							local displayed = false
  							if node.sd then
  								for _, stat in ipairs(node.sd) do
@@ -1495,7 +1495,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  							end
  						end
  						-- Add separator only for anoints
-@@ -4131,18 +4130,18 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4380,18 +4379,18 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  			for _, name in ipairs(item.jewelData.clusterJewelNotables) do
  				local node = self.build.spec.tree.clusterNodeMap[name]
  				if node then
@@ -1518,7 +1518,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  				end
  			end
  		end
-@@ -4169,6 +4168,13 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4418,6 +4417,13 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  	end
  
  	-- Show flavour text:
@@ -1532,7 +1532,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  	if flavourText then
  		for _, line in ipairs(flavourText) do
  			tooltip:AddLine(fontSizeBig, colorCodes.UNIQUE .. line, "FONTIN SC ITALIC")
-@@ -4265,38 +4271,38 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4514,38 +4520,38 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  
  						if inst > 0 then
  							if grad > 0 then
@@ -1580,7 +1580,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  					end
  				end
  			end
-@@ -4312,25 +4318,25 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4561,25 +4567,25 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  				manaDur = flaskData.duration * (1 + durInc / 100) / (1 + rateInc / 100) / (1 + manaRateInc / 100)
  
  				if inst > 0 and grad > 0 then
@@ -1611,7 +1611,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  		end
  		local usedInc = modDB:Sum("INC", nil, "FlaskChargesUsed")
  		if item.base.flask.life then
-@@ -4341,7 +4347,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4590,7 +4596,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  		end
  		if usedInc ~= 0 then
  			local used = m_floor(flaskData.chargesUsed * (1 + usedInc / 100))
@@ -1620,7 +1620,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  		end
  		local gainInc = flaskData.gainInc + modDB:Sum("INC", nil, "FlaskChargesGained")
  		if item.base.flask.life then
-@@ -4352,7 +4358,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4601,7 +4607,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  		end
  		local gainMod = flaskData.gainMod * (1 + gainInc / 100)
  		if gainMod ~= 1 then
@@ -1629,7 +1629,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  		end
  
  		-- charge generation
-@@ -4366,12 +4372,12 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4615,12 +4621,12 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  
  		local totalChargesGenerated = chargesGenerated * gainMod
  		if totalChargesGenerated > 0 then
@@ -1644,7 +1644,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  		end
  
  		-- flask uptime
-@@ -4435,6 +4441,9 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4684,6 +4690,9 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  		if durInc ~= 0 then
  			t_insert(stats, s_format("^8Charm effect duration: ^7%.1f0s", charmData.duration * (1 + durInc / 100)))
  		end
@@ -1654,7 +1654,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  
  		if stats[1] then
  			tooltip:AddLine(14, "^7Effective charm stats:")
-@@ -4478,7 +4487,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4727,7 +4736,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  			else
  				header = string.format("^7Equipping this item in %s will give you:%s",
  					compareSlot.label or compareSlot.slotName,
@@ -1664,7 +1664,7 @@ index e1c963abaf44ba61bc64ea1cb7b7e39b0df3c643..c531c6d00be11846de05d0be04474e3c
  			self.build:AddStatComparesToTooltip(tooltip, calcBase, output, header)
  		end
 diff --git a/src/Classes/LabelControl.lua b/src/Classes/LabelControl.lua
-index 194f4d7dedb69a7368c395cd454098ba71b265b6..d3c67cf70151677e7953581656085690f573a491 100644
+index 194f4d7..d3c67cf 100644
 --- a/src/Classes/LabelControl.lua
 +++ b/src/Classes/LabelControl.lua
 @@ -5,6 +5,7 @@
@@ -1691,7 +1691,7 @@ index 194f4d7dedb69a7368c395cd454098ba71b265b6..d3c67cf70151677e7953581656085690
 +	DrawString(x, y, "LEFT", self.fontSize or self:GetProperty("height"), "VAR", interface.label(self:GetProperty("label")))
  end
 diff --git a/src/Classes/ListControl.lua b/src/Classes/ListControl.lua
-index 1ffc492acbe6e0e1a13007610cdbdad58f4da2fc..a864afd0cbd1d114ce0ff4fc0a1250c576f4e83e 100644
+index fdbd80c..e5041ec 100644
 --- a/src/Classes/ListControl.lua
 +++ b/src/Classes/ListControl.lua
 @@ -1,3 +1,6 @@
@@ -1701,7 +1701,7 @@ index 1ffc492acbe6e0e1a13007610cdbdad58f4da2fc..a864afd0cbd1d114ce0ff4fc0a1250c5
  -- Path of Building
  --
  -- Class: List Control
-@@ -305,7 +308,7 @@ function ListClass:Draw(viewPort, noTooltip)
+@@ -302,7 +305,7 @@ function ListClass:Draw(viewPort, noTooltip)
  			local label = self:GetColumnProperty(column, "label")
  			if label and #label > 0 then
  				SetDrawColor(1, 1, 1)
@@ -1711,7 +1711,7 @@ index 1ffc492acbe6e0e1a13007610cdbdad58f4da2fc..a864afd0cbd1d114ce0ff4fc0a1250c5
  		end
  	end
 diff --git a/src/Classes/MinionListControl.lua b/src/Classes/MinionListControl.lua
-index 1a57e7f44e999b33340064b0164efe106c46adc9..05c3baf458d26190dfbebc5da1103be262687e5b 100644
+index 1a57e7f..05c3baf 100644
 --- a/src/Classes/MinionListControl.lua
 +++ b/src/Classes/MinionListControl.lua
 @@ -11,6 +11,7 @@ local m_max = math.max
@@ -1741,7 +1741,7 @@ index 1a57e7f44e999b33340064b0164efe106c46adc9..05c3baf458d26190dfbebc5da1103be2
  		tooltip:AddSeparator(10)
  		tooltip:AddLine(14, s_format("^7Spectre Reservation: %s%d", colorCodes.SPIRIT, tostring(minion.spectreReservation)))
 diff --git a/src/Classes/MinionSearchListControl.lua b/src/Classes/MinionSearchListControl.lua
-index 7e90ab08993d957593a58d00e0d2ef96a9ae69d1..1bcd43ca21dd63f84450b3bed96d22de7939b7d4 100644
+index 7e90ab0..1bcd43c 100644
 --- a/src/Classes/MinionSearchListControl.lua
 +++ b/src/Classes/MinionSearchListControl.lua
 @@ -7,6 +7,8 @@ local ipairs = ipairs
@@ -1776,7 +1776,7 @@ index 7e90ab08993d957593a58d00e0d2ef96a9ae69d1..1bcd43ca21dd63f84450b3bed96d22de
  		end
  	end
 diff --git a/src/Classes/NotesTab.lua b/src/Classes/NotesTab.lua
-index 25f0622f4852ba166b7dd616357eba3bd0be86fb..3bf3b72920b9bc4442f0047712195b1612a684ba 100644
+index f6d7337..72bbc19 100644
 --- a/src/Classes/NotesTab.lua
 +++ b/src/Classes/NotesTab.lua
 @@ -17,9 +17,9 @@ function NotesTabClass:NotesTab(build)
@@ -1793,7 +1793,7 @@ index 25f0622f4852ba166b7dd616357eba3bd0be86fb..3bf3b72920b9bc4442f0047712195b16
  	self.controls.normal = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.controls.notesDesc, "TOPLEFT" }, { 0, 48, 100, 18 }, colorCodes.NORMAL .. "NORMAL", function() self:SetColor(colorCodes.NORMAL) end)
  	self.controls.magic = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.controls.normal, "TOPLEFT" }, { 120, 0, 100, 18 }, colorCodes.MAGIC .. "MAGIC", function() self:SetColor(colorCodes.MAGIC) end)
 diff --git a/src/Classes/PartyTab.lua b/src/Classes/PartyTab.lua
-index 06cde5b5bfb29474155d57514f4464ce40a6ee90..fca4d6b19a67826dd8df05d5c0070ee5b1d48eae 100644
+index cb4a4c3..238b8a9 100644
 --- a/src/Classes/PartyTab.lua
 +++ b/src/Classes/PartyTab.lua
 @@ -60,10 +60,9 @@ function PartyTabClass:PartyTab(build)
@@ -1811,7 +1811,7 @@ index 06cde5b5bfb29474155d57514f4464ce40a6ee90..fca4d6b19a67826dd8df05d5c0070ee5
  	self.controls.notesDesc = new("LabelControl"):LabelControl({"TOPLEFT",self,"TOPLEFT"}, {8, 8, 150, theme.stringHeight}, notesDesc)
  	self.controls.notesDesc.width = function()
 diff --git a/src/Classes/PassiveTreeView.lua b/src/Classes/PassiveTreeView.lua
-index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66ae76b625f 100644
+index a257895..a6009e2 100644
 --- a/src/Classes/PassiveTreeView.lua
 +++ b/src/Classes/PassiveTreeView.lua
 @@ -4,6 +4,8 @@
@@ -1823,7 +1823,7 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  local pairs = pairs
  local ipairs = ipairs
  local t_insert = table.insert
-@@ -1557,6 +1559,11 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
+@@ -1660,6 +1662,11 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
  		end
  		return need
  	end
@@ -1835,7 +1835,7 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  
  	-- Check recipes
  	if needMatches[1] == "oil:" then
-@@ -1575,6 +1582,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
+@@ -1678,6 +1685,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
  	-- Check node name
  	err, needMatches = PCall(search, node.dn:lower(), needMatches)
  	if err then return false end
@@ -1843,7 +1843,7 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  	if #needMatches == 0 then
  		return true
  	end
-@@ -1587,6 +1595,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
+@@ -1690,6 +1698,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
  			-- Check display text first
  			err, needMatches = PCall(search, line:lower(), needMatches)
  			if err then return false end
@@ -1851,7 +1851,7 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  			if #needMatches == 0 then
  				return true
  			end
-@@ -1650,9 +1659,9 @@ function PassiveTreeViewClass:AddNodeName(tooltip, node, build)
+@@ -1760,9 +1769,9 @@ function PassiveTreeViewClass:AddNodeName(tooltip, node, build)
  	if node.unlockConstraint and node.unlockConstraint.ascendancy then
  		tooltip.tooltipHeader = "ORACLE_" .. tooltip.tooltipHeader
  	end
@@ -1863,7 +1863,7 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  	end
  	tooltip.center = true
  	tooltip:AddLine(24, launch.devModeAlt and (node.iname .. " ["..node.id.."]") or nodeName, "FONTIN")
-@@ -1818,6 +1827,7 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
+@@ -1939,6 +1948,7 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
  				-- line = line .. "  ^8(Effect increased by "..incSmallPassiveSkillEffect.."%)"
  			end
  
@@ -1871,7 +1871,7 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  			if line ~= " " and (node.mods[i].extra or not node.mods[i].list) then
  				local line = colorCodes.UNSUPPORTED..line
  				line = main.notSupportedModTooltips and (line .. main.notSupportedTooltipText) or line
-@@ -2110,7 +2120,7 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
+@@ -2245,7 +2255,7 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
  					addedSeparator = true
  					tooltip:AddSeparator(14)
  				end
@@ -1880,7 +1880,7 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  			end
  		end
  
-@@ -2207,7 +2217,7 @@ function PassiveTreeViewClass:DrawAllocMode(allocMode, viewPort)
+@@ -2345,7 +2355,7 @@ function PassiveTreeViewClass:DrawAllocMode(allocMode, viewPort)
  	DrawImage(nil, viewPort.x, viewPort.y + viewPort.height - 20 , viewPort.width, 20)
  
  	SetDrawColor(1, 1, 1, 1)
@@ -1889,15 +1889,8 @@ index 6f7225a06ca6a5c0e9ca1f872865c653e25b148b..6ae90ce7de37daec09bdbc799340c66a
  
  	SetDrawColor(1, 1, 1, 1)
  
-@@ -2227,4 +2237,4 @@ function PassiveTreeViewClass:checkUnlockConstraints(build, node)
- 			end
- 	end
- 	return true
--end
-\ No newline at end of file
-+end
 diff --git a/src/Classes/PopupDialog.lua b/src/Classes/PopupDialog.lua
-index 80afa856b391943511a2ee1c40e984e4eb60c265..aeced1ea75d77aba737e7d11c798257e918c57af 100644
+index 80afa85..aeced1e 100644
 --- a/src/Classes/PopupDialog.lua
 +++ b/src/Classes/PopupDialog.lua
 @@ -4,6 +4,7 @@
@@ -1925,7 +1918,7 @@ index 80afa856b391943511a2ee1c40e984e4eb60c265..aeced1ea75d77aba737e7d11c798257e
 \ No newline at end of file
 +end
 diff --git a/src/Classes/PowerReportListControl.lua b/src/Classes/PowerReportListControl.lua
-index 58dc23f73f59535e7e801b9732c02e1d28c02875..2ec118047b6bb3cfcef55a38a3f5fef2c320ec91 100644
+index 58dc23f..2ec1180 100644
 --- a/src/Classes/PowerReportListControl.lua
 +++ b/src/Classes/PowerReportListControl.lua
 @@ -7,6 +7,9 @@
@@ -1983,7 +1976,7 @@ index 58dc23f73f59535e7e801b9732c02e1d28c02875..2ec118047b6bb3cfcef55a38a3f5fef2
  	end
  end
 diff --git a/src/Classes/SearchHost.lua b/src/Classes/SearchHost.lua
-index 76163f73e33db8e217834272e1e4930180bb4c8a..e83de2a216ec5aeb747e9b82d2e8ce2bceca94a5 100644
+index 76163f7..e83de2a 100644
 --- a/src/Classes/SearchHost.lua
 +++ b/src/Classes/SearchHost.lua
 @@ -5,6 +5,8 @@
@@ -2010,7 +2003,7 @@ index 76163f73e33db8e217834272e1e4930180bb4c8a..e83de2a216ec5aeb747e9b82d2e8ce2b
  	return searchInfos
  end
 diff --git a/src/Classes/SectionControl.lua b/src/Classes/SectionControl.lua
-index e0acb6fd2130e9c903bac624d0ea6c71444c09e8..b36fdd597cd1363d46a8ab61cd07264f7fd8c92c 100644
+index e0acb6f..772f5ca 100644
 --- a/src/Classes/SectionControl.lua
 +++ b/src/Classes/SectionControl.lua
 @@ -6,6 +6,7 @@
@@ -2031,7 +2024,7 @@ index e0acb6fd2130e9c903bac624d0ea6c71444c09e8..b36fdd597cd1363d46a8ab61cd07264f
  	SetDrawColor(0.66, 0.66, 0.66)
  	DrawImage(nil, x + 6, y - 8, labelWidth + 6, 18)
 diff --git a/src/Classes/SharedItemListControl.lua b/src/Classes/SharedItemListControl.lua
-index b578a390cb65783aa291250c0f683be66673503c..b3f1652e72771064151345f4eb38e299494f7460 100644
+index b578a39..b3f1652 100644
 --- a/src/Classes/SharedItemListControl.lua
 +++ b/src/Classes/SharedItemListControl.lua
 @@ -6,6 +6,7 @@
@@ -2072,7 +2065,7 @@ index b578a390cb65783aa291250c0f683be66673503c..b3f1652e72771064151345f4eb38e299
  		self.selIndex = nil
  		self.selValue = nil
 diff --git a/src/Classes/SkillListControl.lua b/src/Classes/SkillListControl.lua
-index fac1315dd5279ce52c1fd03a40219c8451466eb3..5d0332e279e2f162d5ebd90eb47fdfda0c4d8d72 100644
+index 07b1ab5..db9bd10 100644
 --- a/src/Classes/SkillListControl.lua
 +++ b/src/Classes/SkillListControl.lua
 @@ -6,6 +6,7 @@
@@ -2104,19 +2097,19 @@ index fac1315dd5279ce52c1fd03a40219c8451466eb3..5d0332e279e2f162d5ebd90eb47fdfda
 -			label = colour .. label .. " (Disabled)"
 +			label = colour .. label .. "（停用）"
  		end
- 		if currentMainSkill then 
+ 		if currentMainSkill then
 -			local activeLabel = disabled and " (Forced Active)" or " (Active)"
 +			local activeLabel = disabled and "（强制启用）" or "（主技能）"
  			label = label .. colorCodes.RELIC .. activeLabel
  		end
- 		if socketGroup.includeInFullDPS then 
+ 		if socketGroup.includeInFullDPS then
 -			label = label .. colorCodes.CUSTOM .. " (FullDPS)"
 +			label = label .. colorCodes.CUSTOM .. "（计入总 DPS）"
  		end
  		return label
  	end
 diff --git a/src/Classes/SkillsTab.lua b/src/Classes/SkillsTab.lua
-index 19099f4f5d1dc6d947575de60c00c71be68d4b5e..9ac67362fca4f9c0d3e92b2e40df474536c1130f 100644
+index a01529d..6929d96 100644
 --- a/src/Classes/SkillsTab.lua
 +++ b/src/Classes/SkillsTab.lua
 @@ -3,6 +3,12 @@
@@ -2165,7 +2158,7 @@ index 19099f4f5d1dc6d947575de60c00c71be68d4b5e..9ac67362fca4f9c0d3e92b2e40df4745
  		end
  		return label
  	end
-@@ -1656,13 +1661,13 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+@@ -1676,13 +1681,13 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
  	self:EnsureSocketGroupDisplaySkills(socketGroup)
  	if socketGroup.explodeSources then
  		for _, source in ipairs(socketGroup.explodeSources) do
@@ -2181,7 +2174,7 @@ index 19099f4f5d1dc6d947575de60c00c71be68d4b5e..9ac67362fca4f9c0d3e92b2e40df4745
  		tooltip:AddSeparator(10)
  	end
  	local gemShown = { }
-@@ -1674,7 +1679,7 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+@@ -1694,7 +1699,7 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
  		for _, skillEffect in ipairs(activeSkill.effectList) do
  			tooltip:AddLine(20, string.format("%s%s ^7%d%s/%d%s%s",
  				data.skillColorMap[skillEffect.grantedEffect.color or skillEffect.gemData and skillEffect.gemData.grantedEffect.color] or colorCodes.NORMAL,
@@ -2190,7 +2183,7 @@ index 19099f4f5d1dc6d947575de60c00c71be68d4b5e..9ac67362fca4f9c0d3e92b2e40df4745
  				skillEffect.srcInstance and skillEffect.srcInstance.level or skillEffect.level,
  				(skillEffect.srcInstance and skillEffect.level > skillEffect.srcInstance.level) and colorCodes.MAGIC.."+"..(skillEffect.level - skillEffect.srcInstance.level).."^7" or "",
  				skillEffect.srcInstance and skillEffect.srcInstance.quality or skillEffect.quality,
-@@ -1691,7 +1696,7 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+@@ -1711,7 +1716,7 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
  			local activeEffect = activeSkill.minion.mainSkill.effectList[1]
  			tooltip:AddLine(20, string.format("%s%s ^7%d/%d",
  				data.skillColorMap[activeEffect.grantedEffect.color] or colorCodes.NORMAL,
@@ -2199,7 +2192,7 @@ index 19099f4f5d1dc6d947575de60c00c71be68d4b5e..9ac67362fca4f9c0d3e92b2e40df4745
  				activeEffect.level,
  				activeEffect.quality
  			))
-@@ -1712,20 +1717,20 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
+@@ -1732,20 +1737,20 @@ function SkillsTabClass:AddSocketGroupTooltip(tooltip, socketGroup)
  			local displayEffect = gemInstance.displayEffect or gemInstance
  			local grantedEffect = gemInstance.gemData and gemInstance.gemData.grantedEffect or gemInstance.grantedEffect
  			if not grantedEffect then
@@ -2226,7 +2219,7 @@ index 19099f4f5d1dc6d947575de60c00c71be68d4b5e..9ac67362fca4f9c0d3e92b2e40df4745
  				displayEffect.level > gemInstance.level and colorCodes.MAGIC .. "+" .. (displayEffect.level - gemInstance.level) .. "^7" or "",
  				displayEffect.srcInstance and displayEffect.srcInstance.quality or displayEffect.quality,
 diff --git a/src/Classes/Tooltip.lua b/src/Classes/Tooltip.lua
-index cbd9a4e94ef969b6f4d790f9b73bb59394037a11..b45bb5492de1f260f18ae7e52371d3e91e173aa2 100644
+index 2419860..a7606ce 100644
 --- a/src/Classes/Tooltip.lua
 +++ b/src/Classes/Tooltip.lua
 @@ -11,6 +11,7 @@ local m_floor = math.floor
@@ -2237,16 +2230,16 @@ index cbd9a4e94ef969b6f4d790f9b73bb59394037a11..b45bb5492de1f260f18ae7e52371d3e9
  
  -- Constants
  
-@@ -180,6 +181,7 @@ function TooltipClass:AddLine(size, text, font, background, modLine)
+@@ -210,6 +211,7 @@ function TooltipClass:AddLine(size, text, font, background, modLine)
  			else
  				self.blocks[#self.blocks].height = self.blocks[#self.blocks].height + size + 2
  			end
 +			line = interface.tooltipLine(line)
  			if self.maxWidth then
+ 				local rowStart = 1
  				for _, wrappedLine in ipairs(main:WrapString(line, size, self.maxWidth - H_PAD)) do
- 					if activeColour then wrappedLine = activeColour .. wrappedLine end
 diff --git a/src/Classes/TradeHelpers.lua b/src/Classes/TradeHelpers.lua
-index dde26e9ef553d6b8c560f55a0ceff04c4f18775a..cd7c629eed26d4037bbb1437d746c424522159f1 100644
+index e359235..cb418c3 100644
 --- a/src/Classes/TradeHelpers.lua
 +++ b/src/Classes/TradeHelpers.lua
 @@ -4,6 +4,7 @@
@@ -2257,7 +2250,7 @@ index dde26e9ef553d6b8c560f55a0ceff04c4f18775a..cd7c629eed26d4037bbb1437d746c424
  
  -- The stat description data is big and is only needed once a trade lookup actually runs,
  -- so it and its precalculated patterns are built lazily
-@@ -501,13 +502,13 @@ function M.drawCompactSlotRow(drawY, slotLabel, pItem, cItem,
+@@ -506,13 +507,13 @@ function M.drawCompactSlotRow(drawY, slotLabel, pItem, cItem,
  	copyBtnW, copyBtnH, buyBtnW, equipBtnW, xOffset, shouldUnderlineLabel)
  
  	xOffset = xOffset or 0
@@ -2275,7 +2268,7 @@ index dde26e9ef553d6b8c560f55a0ceff04c4f18775a..cd7c629eed26d4037bbb1437d746c424
  	-- Layout positions (fixed 310px box width matching regular Items tab)
  	local labelX = 10 + xOffset
 diff --git a/src/Classes/TreeTab.lua b/src/Classes/TreeTab.lua
-index 3108a03889848a1b7c32c94a8c22cb105c759db0..9c43b45d395433e52c5a9934460a9a7a5bcdd1cf 100644
+index 7b1235d..480c25c 100644
 --- a/src/Classes/TreeTab.lua
 +++ b/src/Classes/TreeTab.lua
 @@ -10,6 +10,7 @@ local t_insert = table.insert
@@ -2286,7 +2279,7 @@ index 3108a03889848a1b7c32c94a8c22cb105c759db0..9c43b45d395433e52c5a9934460a9a7a
  local t_maxn = table.maxn
  local m_max = math.max
  local m_min = math.min
-@@ -295,7 +296,7 @@ function TreeTabClass:TreeTab(build)
+@@ -293,7 +294,7 @@ function TreeTabClass:TreeTab(build)
  		local message = pathPower and "Building Report Paths" or "Building Power Report"
  		message = percent and string.format("%s... (%d%%)", message, percent) or message .. "..."
  
@@ -2296,7 +2289,7 @@ index 3108a03889848a1b7c32c94a8c22cb105c759db0..9c43b45d395433e52c5a9934460a9a7a
  		local toastIndex = findToastIndex("^Building .*Report")
  		if toastIndex then
 diff --git a/src/Launch.lua b/src/Launch.lua
-index c9b3c31fba7ca07a5ef5f6ae1990775bedbb88b1..c4f24fb509e13e396cec2fca8a6b4dba0b20fe55 100644
+index eba319e..5bc63d1 100644
 --- a/src/Launch.lua
 +++ b/src/Launch.lua
 @@ -6,7 +6,7 @@
@@ -2309,7 +2302,7 @@ index c9b3c31fba7ca07a5ef5f6ae1990775bedbb88b1..c4f24fb509e13e396cec2fca8a6b4dba
  SetWindowTitle(APP_NAME)
  ConExecute("set vid_mode 8")
 diff --git a/src/Modules/Build.lua b/src/Modules/Build.lua
-index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad80655c6c539 100644
+index f408567..61c4684 100644
 --- a/src/Modules/Build.lua
 +++ b/src/Modules/Build.lua
 @@ -3,6 +3,8 @@
@@ -2321,7 +2314,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  local pairs = pairs
  local ipairs = ipairs
  local next = next
-@@ -151,7 +153,8 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
+@@ -142,7 +144,8 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
  		DrawImage(nil, x + 92, y + 1, self.strWidth + 4, 18)
  		SetDrawColor(1, 1, 1)
  		SetViewport(x, y + 2, self.strWidth + 94, 16)
@@ -2331,7 +2324,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetViewport()
  		if control:IsMouseInBounds() then
  			SetDrawLayer(nil, 10)
-@@ -322,45 +325,45 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
+@@ -313,45 +316,45 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
  		return buildNameConditional() and 60 or 36
  	end
  
@@ -2387,7 +2380,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  	self.controls.mainSocketGroup = new("DropDownControl"):DropDownControl({ "TOPLEFT", self.controls.mainSkillLabel, "BOTTOMLEFT" }, { 0, 2, 300, 18 }, nil, function(index, value)
  		self.mainSocketGroup = index
  		self.modFlag = true
-@@ -500,7 +503,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
+@@ -491,7 +494,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
  		if #self.controls.warnings.lines > 0 then
  			local count = 0
  			for _ in pairs(self.controls.warnings.lines) do count = count + 1 end
@@ -2396,7 +2389,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  			local x, y = control:GetPos()
  			local width, height = control:GetSize()
  			DrawString(x, y + 2, "LEFT", 16, "FIXED", control.str)
-@@ -1535,12 +1538,12 @@ function buildMode:UpdateClassDropdowns(treeVersion)
+@@ -1532,12 +1535,12 @@ function buildMode:UpdateClassDropdowns(treeVersion)
  		for i = 0, #class.classes do
  			local ascendClass = class.classes[i]
  			t_insert(ascendancies, {
@@ -2411,7 +2404,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  			classId = classId,
  			ascendancies = ascendancies,
  		})
-@@ -1893,7 +1896,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1890,7 +1893,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(0,0,0,1)
  		DrawImage(nil, xPos-76, yPos-8, 241, 34)
  		SetDrawColor(1, 1, 1)
@@ -2420,7 +2413,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  	end
  	controls.minionGemLevelLabel = new("LabelControl"):LabelControl({ "BOTTOM", controls.minionNameLabel, "TOP" }, { 24, 271, 0, 16 }, "Gem Level:")
  	controls.minionGemLevel = new("EditControl"):EditControl({ "LEFT", controls.minionGemLevelLabel, "RIGHT" }, { 4, 0, 60, 20 }, 20, nil, "%D", 3, function()
-@@ -1905,7 +1908,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1902,7 +1905,7 @@ function buildMode:OpenSpectreLibrary(library)
  	controls.lifeLabel.Draw = function(self, view)
  		local xPos, yPos = self:GetPos()
  		local boxWidth, boxHeight = 120, 50
@@ -2429,7 +2422,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetDrawColor(colorCodes.LIFE)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
  		SetDrawColor(0, 0, 0, 1)
-@@ -1913,7 +1916,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1910,7 +1913,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(colorCodes.LIFE)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
  		SetDrawColor(1, 1, 1)
@@ -2438,7 +2431,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		if self.lifeValue then
  			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.lifeValue)
  		end
-@@ -1922,7 +1925,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1919,7 +1922,7 @@ function buildMode:OpenSpectreLibrary(library)
  	controls.energyshieldLabel.Draw = function(self, view)
  		local xPos, yPos = self:GetPos()
  		local boxWidth, boxHeight = 120, 50
@@ -2447,7 +2440,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetDrawColor(colorCodes.ES)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
  		SetDrawColor(0, 0, 0, 1)
-@@ -1930,7 +1933,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1927,7 +1930,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(colorCodes.ES)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
  		SetDrawColor(1, 1, 1)
@@ -2456,7 +2449,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		if self.energyShieldValue then
  			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.energyShieldValue)
  		end
-@@ -1939,7 +1942,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1936,7 +1939,7 @@ function buildMode:OpenSpectreLibrary(library)
  	controls.armourLabel.Draw = function(self, view)
  		local xPos, yPos = self:GetPos()
  		local boxWidth, boxHeight = 120, 50
@@ -2465,7 +2458,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetDrawColor(colorCodes.NORMAL)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
  		SetDrawColor(0, 0, 0, 1)
-@@ -1947,7 +1950,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1944,7 +1947,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(colorCodes.NORMAL)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
  		SetDrawColor(1, 1, 1)
@@ -2474,7 +2467,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		if self.armourValue then
  			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.armourValue)
  		end
-@@ -1956,7 +1959,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1953,7 +1956,7 @@ function buildMode:OpenSpectreLibrary(library)
  	controls.evasionLabel.Draw = function(self, view)
  		local xPos, yPos = self:GetPos()
  		local boxWidth, boxHeight = 120, 50
@@ -2483,7 +2476,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetDrawColor(colorCodes.EVASION)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
  		SetDrawColor(0, 0, 0, 1)
-@@ -1964,7 +1967,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1961,7 +1964,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(colorCodes.EVASION)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
  		SetDrawColor(1, 1, 1)
@@ -2492,7 +2485,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		if self.evasionValue then
  			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.evasionValue)
  		end
-@@ -1973,7 +1976,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1970,7 +1973,7 @@ function buildMode:OpenSpectreLibrary(library)
  	controls.blockLabel.Draw = function(self, view)
  		local xPos, yPos = self:GetPos()
  		local boxWidth, boxHeight = 120, 50
@@ -2501,7 +2494,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetDrawColor(colorCodes.NORMAL)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
  		SetDrawColor(0, 0, 0, 1)
-@@ -1981,7 +1984,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1978,7 +1981,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(colorCodes.NORMAL)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
  		SetDrawColor(1, 1, 1)
@@ -2510,7 +2503,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		if self.blockValue then
  			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.blockValue)
  		end
-@@ -1990,7 +1993,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1987,7 +1990,7 @@ function buildMode:OpenSpectreLibrary(library)
  	controls.resistsLabel.Draw = function(self, view)
  		local xPos, yPos = self:GetPos()
  		local boxWidth, boxHeight = 120, 50
@@ -2519,7 +2512,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetDrawColor(colorCodes.DEFENCE)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
  		SetDrawColor(0, 0, 0, 1)
-@@ -1998,7 +2001,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -1995,7 +1998,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(colorCodes.DEFENCE)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
  		SetDrawColor(1, 1, 1)
@@ -2528,7 +2521,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		if self.resistsValue then
  			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.resistsValue)
  		end
-@@ -2007,7 +2010,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -2004,7 +2007,7 @@ function buildMode:OpenSpectreLibrary(library)
  	controls.movementSpeedLabel.Draw = function(self, view)
  		local xPos, yPos = self:GetPos()
  		local boxWidth, boxHeight = 244, 50
@@ -2537,7 +2530,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		SetDrawColor(colorCodes.DEFENCE)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos - 3, boxWidth, boxHeight)
  		SetDrawColor(0, 0, 0, 1)
-@@ -2015,7 +2018,7 @@ function buildMode:OpenSpectreLibrary(library)
+@@ -2012,7 +2015,7 @@ function buildMode:OpenSpectreLibrary(library)
  		SetDrawColor(colorCodes.DEFENCE)
  		DrawImage(nil, xPos + (labelWidth / 2) - (boxWidth / 2), yPos + 16, boxWidth, 2)
  		SetDrawColor(1, 1, 1)
@@ -2546,7 +2539,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  		if self.movementSpeedValue then
  			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.movementSpeedValue)
  		end
-@@ -2403,12 +2406,13 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+@@ -2400,12 +2403,13 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
  						for _, skillData in ipairs(actor.output.SkillDPS) do
  							local triggerStr = ""
  							if skillData.trigger and skillData.trigger ~= "" then
@@ -2563,7 +2556,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  							end
  							t_insert(statBoxList, {
  								height = 16,
-@@ -2419,14 +2423,14 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+@@ -2416,14 +2420,14 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
  								t_insert(statBoxList, {
  									height = 14,
  									align = "CENTER_X", x = 140,
@@ -2580,7 +2573,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  								})
  							end
  						end
-@@ -2462,7 +2466,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+@@ -2459,7 +2463,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
  						local breakdownColour = labelColor ~= "^7" and hexToRGB(labelColor) or colourCodeMap[labelColor]
  						t_insert(statBoxList, {
  							height = 16,
@@ -2589,7 +2582,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  							formattedStat,
  							breakdown = breakdown,
  							modNames = statData.modNames,
-@@ -2481,7 +2485,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
+@@ -2478,7 +2482,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
  				end
  			elseif statData.label and statData.condFunc and statData.condFunc(actor.output) then
  				t_insert(statBoxList, {
@@ -2598,7 +2591,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  					"^7"..actor.output[statData.labelStat].."%^x808080" .. " (" .. statData.val  .. ")",})
  			elseif not statBoxList[#statBoxList] or statBoxList[#statBoxList][1] then
  				t_insert(statBoxList, { height = 6 })
-@@ -2605,7 +2609,7 @@ function buildMode:CompareStatList(tooltip, statList, actor, baseOutput, compare
+@@ -2613,7 +2617,7 @@ function buildMode:CompareStatList(tooltip, statList, actor, baseOutput, compare
  
  				valStr = formatNumSep(valStr)
  
@@ -2607,7 +2600,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  				local pcPerPt = ""
  				if statData.compPercent and statVal1 ~= 0 and statVal2 ~= 0 then
  					local pc = statVal1 / statVal2 * 100 - 100
-@@ -2615,7 +2619,7 @@ function buildMode:CompareStatList(tooltip, statList, actor, baseOutput, compare
+@@ -2623,7 +2627,7 @@ function buildMode:CompareStatList(tooltip, statList, actor, baseOutput, compare
  					end
  				end
  				if nodeCount then
@@ -2617,7 +2610,7 @@ index cb6c6feb4c62fb29bdf95547f8b948a9b0f4bb58..b34f88d1a8396910b2c92adc3cbad806
  				tooltip:AddLine(14, line)
  				count = count + 1
 diff --git a/src/Modules/BuildListHelpers.lua b/src/Modules/BuildListHelpers.lua
-index b8e45114ebea6cc428478ecd4d8cfa90932afc9a..d2fdfde94f0716ae9d71847f41262be6d57b1fa5 100644
+index b8e4511..d2fdfde 100644
 --- a/src/Modules/BuildListHelpers.lua
 +++ b/src/Modules/BuildListHelpers.lua
 @@ -50,22 +50,28 @@ local function ReadBuild(subPath, fileName, modified)
@@ -2654,7 +2647,7 @@ index b8e45114ebea6cc428478ecd4d8cfa90932afc9a..d2fdfde94f0716ae9d71847f41262be6
  			if not match then return false end
  		end
 diff --git a/src/Modules/ConfigModBrowser.lua b/src/Modules/ConfigModBrowser.lua
-index 21607c0b30f1d47e6da4b7e31b3ec437f607fabd..125c5b66a0c2ff58a4da76617427104b6373fbd8 100644
+index 21607c0..125c5b6 100644
 --- a/src/Modules/ConfigModBrowser.lua
 +++ b/src/Modules/ConfigModBrowser.lua
 @@ -1,3 +1,4 @@
@@ -2681,7 +2674,7 @@ index 21607c0b30f1d47e6da4b7e31b3ec437f607fabd..125c5b66a0c2ff58a4da76617427104b
  			return ""
  		end
 diff --git a/src/Modules/Main.lua b/src/Modules/Main.lua
-index 6b9091c8c8100016a8a0a558df61d297b8e7f27e..a5a9dc94101213f5980e8ff6b258e0758caf5132 100644
+index 6b9091c..a5a9dc9 100644
 --- a/src/Modules/Main.lua
 +++ b/src/Modules/Main.lua
 @@ -16,6 +16,9 @@ local m_pi = math.pi

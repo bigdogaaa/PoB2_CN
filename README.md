@@ -1,12 +1,14 @@
 # PoB2 CN · 流放之路 2
 
-中文版 0.1.9，基于 Path of Building 2 v0.25.0，支持游戏 1.0 天赋树。可以用中文搜索技能、天赋和词缀，粘贴国服装备文本，并分别试算两套武器组。
+中文版 0.1.10，基于 Path of Building 2 v0.28.0，支持游戏 1.0 天赋树。可以用中文搜索技能、天赋和词缀，粘贴国服装备文本，并分别试算两套武器组。
 
 **[下载 Windows 安装包](https://github.com/bigdogaaa/PoB2_CN/releases/latest)** · [另一代工具 PoB_CN](https://github.com/bigdogaaa/PoB_CN) · [参与贡献](CONTRIBUTING.md)
 
-在 Releases 的 Assets 中选择 `PoB2_CN-0.1.9-Setup.exe`。升级前请关闭程序并备份构筑。用 PowerShell 执行 `Get-FileHash ./PoB2_CN-0.1.9-Setup.exe`，将结果与同名 `.sha256` 文件中的值核对。
+在 Releases 的 Assets 中选择 `PoB2_CN-0.1.10-Setup.exe`。升级前请关闭程序并备份构筑。用 PowerShell 执行 `Get-FileHash ./PoB2_CN-0.1.10-Setup.exe`，将结果与同名 `.sha256` 文件中的值核对。
 
 安装包已包含 MCP 服务。普通桌面使用无需配置 Python。要连接 AI 客户端，请另装 64 位 Python 3.10+，再按下方示例配置。
+
+安装后每 12 小时检查一次中文版正式更新，也可以按 Ctrl+U 手动检查。确认下载后，请保存构筑并退出程序。升级会保留本地构筑和设置。更新包包含计算引擎、汉化和 MCP。在安装根目录创建空文件 .cn-no-auto 可关闭自动检查。旧版首次升级需手动安装。
 
 ## 从源码运行或打包
 
@@ -22,10 +24,10 @@ cd PoB2_CN
 ```powershell
 python -B tools/build_pob2_release.py ../dist
 # 生成安装包还需 NSIS 3 和 .NET Framework 4.x 编译器
-python -B tools/build_pob2_installer.py ../dist/PoB2_CN-0.1.9-Portable.zip --makensis "C:/Program Files (x86)/NSIS/makensis.exe"
+python -B tools/build_pob2_installer.py ../dist/PoB2_CN-0.1.10-Portable.zip --makensis "C:/Program Files (x86)/NSIS/makensis.exe"
 ```
 
-解压 `dist/PoB2_CN-0.1.9-Portable.zip` 到可写目录，打开 `Path of Building 2 CN.exe`。Portable 包含 MCP，Localization 包只提供汉化。详见[便携版说明](docs/pob2-cn.md)。
+解压 `dist/PoB2_CN-0.1.10-Portable.zip` 到可写目录，打开 `Path of Building 2 CN.exe`。Portable 包含 MCP，Localization 包只提供汉化。详见[便携版说明](docs/pob2-cn.md)。
 
 ## 接入 MCP
 

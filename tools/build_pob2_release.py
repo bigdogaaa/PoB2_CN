@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -61,7 +62,12 @@ def build(repo, output):
     })
     output.mkdir(parents=True, exist_ok=True)
     make_archive(output / f"PoB2_CN-{version}-Localization.zip", plugin)
-    make_archive(output / f"PoB2_CN-{version}-Portable.zip", portable)
+    from cnupdate.package import prepare, update_archive
+    with tempfile.TemporaryDirectory(dir=output) as tmp:
+        files = {key.removeprefix(root + "/"): path for key, path in portable.items()}
+        prepare(files,Path(tmp))
+        update_archive(files,output)
+        make_archive(output / f"PoB2_CN-{version}-Portable.zip", {root+"/"+n: p for n,p in files.items()})
 
 
 if __name__ == "__main__":

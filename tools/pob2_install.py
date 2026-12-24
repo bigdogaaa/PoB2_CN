@@ -20,7 +20,7 @@ def ignored(_directory, names):
 
 
 def apply_patch(stage, patch, strip):
-    command = ["git", "apply", f"-p{strip}", "--whitespace=nowarn"]
+    command = ["git", "apply", f"-p{strip}", "--ignore-space-change", "--whitespace=nowarn"]
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     env["GIT_CEILING_DIRECTORIES"] = str(stage.parent)
     for flag in ("--check", "--apply"):
