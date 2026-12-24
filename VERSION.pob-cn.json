@@ -1,6 +1,6 @@
 {
   "game": "poe2",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "upstream": "e149e23ace8f0af29a50b385d0703c28b3b74701",
   "upstream_release": "0.28.0",
   "passive_tree": "1_0",

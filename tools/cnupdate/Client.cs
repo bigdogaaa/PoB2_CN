@@ -98,25 +98,47 @@ class Client {
             throw new InvalidDataException("缺少必需文件");
         return set;
     }
-    static void Stage(string zip,string stage,string version) {
+    static Dictionary<string,string> Stage(string zip,string stage,string version,string root) {
+        // An unchanged managed runtime stays in place. Keep its expected hash
+        // in memory and recheck after the user closes the application.
+        var old=Inventory(root,Edition.Current);
+        var keep=new Dictionary<string,string>(CI);
         var seen=new HashSet<string>(CI);
         long total=0;
         using(var a=ZipFile.OpenRead(zip)) foreach(var e in a.Entries) {
             var dest=Safe(stage,e.FullName);
             total+=e.Length;
             if(!seen.Add(e.FullName)||seen.Count>20000||total>3L*1024*1024*1024) throw new InvalidDataException("更新包内容无效");
+            if(e.FullName.EndsWith(".dll",StringComparison.OrdinalIgnoreCase) && old.Contains(e.FullName)) {
+                var current=Safe(root,e.FullName);
+                if(File.Exists(current) && new FileInfo(current).Length==e.Length) {
+                    using(var original=File.OpenRead(current))
+                    using(var entry=e.Open()) {
+                        var expected=Hash(entry);
+                        if(Hash(original)==expected) { keep.Add(e.FullName,expected); continue; }
+                    }
+                }
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(dest));
             e.ExtractToFile(dest);
         }
         if(!seen.SetEquals(Inventory(stage,version))) throw new InvalidDataException("更新文件清单不匹配");
+        return keep;
     }
     static void Move(string src,string dst) {
         Directory.CreateDirectory(Path.GetDirectoryName(dst));
         File.Move(src,dst);
     }
-    static void Apply(string root,string stage,string backup,string version) {
+    static void Apply(string root,string stage,string backup,string version,Dictionary<string,string> keep=null) {
         var old=Inventory(root,Edition.Current);
         var next=Inventory(stage,version);
+        if(keep!=null) foreach(var item in keep) {
+            if(!old.Remove(item.Key) || !next.Remove(item.Key) ||
+                !item.Key.EndsWith(".dll",StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("运行库清单不匹配");
+            using(var stream=File.OpenRead(Safe(root,item.Key)))
+                if(Hash(stream)!=item.Value) throw new IOException("运行库已变更，请重新检查更新");
+        }
         foreach(var file in next)
             if(!old.Contains(file)&&File.Exists(Safe(root,file))) throw new IOException("同名自定义文件 "+file);
         var saved=new Stack<string>();var put=new Stack<string>();
@@ -167,14 +189,14 @@ class Client {
                 Directory.CreateDirectory(work);
                 var zip=Path.Combine(work,"release.zip");var stage=Path.Combine(work,"stage");
                 var backup=Path.Combine(work,"previous");
-                Download(version,zip); Stage(zip,stage,version);
+                Download(version,zip); var keep=Stage(zip,stage,version,root);
                 Show("更新已校验。保存后正常退出程序即可安装。请等安装完成提示后再打开。");
                 var deadline=DateTime.UtcNow.AddHours(12);
                 while(true) {
                     try {using(File.Open(exe,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){} break;}
                     catch(IOException) {if(DateTime.UtcNow>deadline)throw;Thread.Sleep(1500);}
                 }
-                Apply(root,stage,backup,version);
+                Apply(root,stage,backup,version,keep);
                 Show("已更新到 "+version+"，可以重新打开程序。");
                 return 0;
             }
@@ -208,12 +230,24 @@ class Client {
                 foreach(var n in list){var f=Safe(p,n);Directory.CreateDirectory(Path.GetDirectoryName(f));File.WriteAllText(f,p);}
             }
             File.WriteAllText(Path.Combine(root,"Settings.xml"),"user");
+            // A library modified after download must stop installation before the first move.
+            var testLib="test.dll";
+            var hash=new Dictionary<string,string>(CI);
+            File.WriteAllText(Safe(root,testLib),"original");
+            using(var input=File.OpenRead(Safe(root,testLib))) hash.Add(testLib,Hash(input));
+            File.AppendAllText(Safe(root,Index),testLib+"\n");
+            File.AppendAllText(Safe(stage,Index),testLib+"\n");
+            File.WriteAllText(Safe(root,testLib),"modified");
+            try {Apply(root,stage,back,v,hash);throw new Exception("changed library accepted");}
+            catch(IOException) { if(Directory.Exists(back))throw; }
+            File.WriteAllText(Safe(root,testLib),"original");
             var broken=Safe(stage,Edition.Launch);File.Delete(broken);
-            try {Apply(root,stage,back,v);throw new Exception("rollback missing");}catch(FileNotFoundException){}
+            try {Apply(root,stage,back,v,hash);throw new Exception("rollback missing");}catch(FileNotFoundException){}
             foreach(var f in list) if(File.ReadAllText(Safe(root,f))!=root)throw new Exception("rollback");
             File.WriteAllText(broken,stage);
-            File.WriteAllLines(Path.Combine(stage,Index),File.ReadAllLines(Path.Combine(stage,Index)).Take(4));
-            Apply(root,stage,back,v);
+            File.WriteAllLines(Path.Combine(stage,Index),File.ReadAllLines(Path.Combine(stage,Index)).Where(n=>n!="obsolete"));
+            Apply(root,stage,back,v,hash);
+            if(File.ReadAllText(Safe(root,testLib))!="original" || File.Exists(Safe(back,testLib)))throw new Exception("library replaced");
             if(File.Exists(Path.Combine(root,"obsolete"))||File.ReadAllText(Path.Combine(root,"Settings.xml"))!="user" ||
                File.ReadAllText(Safe(root,Edition.App))!=stage)throw new Exception("update");
         } finally {Directory.Delete(root,true);}
